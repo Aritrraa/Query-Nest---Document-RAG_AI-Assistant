@@ -1,171 +1,774 @@
-# Query Nest — AI-Powered Evidence Intelligence & Research Platform
+<div align="center">
 
-> **From scattered documents to connected, verifiable knowledge.**
+# Query Nest
 
-Query Nest is a local-first, full-stack **Evidence Intelligence & Research Investigation Platform** built with **Flask**, **LlamaIndex**, **ChromaDB**, **BM25**, **SQLite**, **NetworkX + Cytoscape.js**, and **Google Gemini (`google-genai`)**. Rather than acting as a generic single-PDF chatbot, Query Nest turns multi-document research collections into a verifiable investigation workspace with traceable citations, closed-corpus claim verification, cross-document contradiction analysis, knowledge graph exploration, and research intelligence.
+### AI-Powered Evidence Intelligence & Multi-Document Research Platform
 
----
+**From scattered documents to connected, verifiable knowledge.**
 
-## Core Capabilities
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Backend-Flask-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Google GenAI](https://img.shields.io/badge/LLM-Google%20Gemini-4285F4?style=flat-square&logo=google&logoColor=white)](https://ai.google.dev/)
+[![ChromaDB](https://img.shields.io/badge/Vector%20DB-ChromaDB-FF6F00?style=flat-square)](https://www.trychroma.com/)
+[![LlamaIndex](https://img.shields.io/badge/Chunking-LlamaIndex-7C3AED?style=flat-square)](https://www.llamaindex.ai/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Tests](https://img.shields.io/badge/Pytest-16%20Passed-2E8B57?style=flat-square&logo=pytest&logoColor=white)](#testing-and-quality-assurance)
 
-### 1. Research Chat (Multi-Turn & Mode-Aware)
-- **Three Response Modes**:
-  - **Direct Answer**: Concise answers anchored to retrieved source chunks.
-  - **Deep Research**: Thorough multi-document synthesis comparing methodologies, metrics, and nuances.
-  - **Critical Review**: Analyzes assumptions, experimental constraints, and evidence strength.
-- **Epistemic Transparency**: Every response separates:
-  - *Supported by Documents*
-  - *Reasonable Interpretations*
-  - *Not Established / Gaps*
-- **Traceable Citations**: Inline `[C1]`, `[C2]` citation chips map deterministically to exact SQLite chunk IDs, source filenames, page/sheet locations, and retrieval scores in the **Evidence Inspector** panel. Invalid/fabricated citation markers are automatically stripped.
-- **Conversation Memory**: Follow-up queries are contextualized against recent conversation turns before hybrid retrieval runs.
+[Key Features](#key-features) · [Application Walkthrough](#application-walkthrough) · [System Architecture](#system-architecture) · [Installation Guide](#installation-guide) · [Beginner Tutorial](#how-to-use-query-nest) · [API Reference](#api-reference)
 
-### 2. Claim Verification Engine (Closed-Corpus)
-- Evaluates user claims strictly against uploaded documents using dual-angle retrieval (supporting + counter-evidence/caveat queries).
-- Classifies verdicts into `SUPPORTED`, `PARTIALLY SUPPORTED`, `CONTRADICTED`, or `INSUFFICIENT EVIDENCE` with confidence explanations and clickable supporting/contradicting passages.
+<br/>
 
-### 3. Contradiction Lab
-- Scans across multiple documents to surface diverging claims, conflicting metrics, or differing methodological conclusions.
-- Distinguishes **Genuine Conflicts** from **Contextual / Methodological Differences** and **Potential Contradictions** caused by different datasets or experimental setups.
+![Query Nest Editorial Landing Page](docs/screenshots/landing-page.png)
 
-### 4. Knowledge Graph Explorer
-- Extracts typed entities (`Algorithm`, `Method`, `Dataset`, `Technology`, `Concept`, `Researcher`, `Organization`, `Finding`, `Event`) and directed relationships (`USES`, `INTRODUCES`, `EVALUATES`, `COMPARES_WITH`, `IMPROVES`, `DEPENDS_ON`, `APPLIES_TO`, `ASSOCIATED_WITH`, `CONTRADICTS`, `EXTENDS`) grounded in source chunks.
-- Constructs a **NetworkX** directed graph with automatic community cluster discovery and cross-document shared-entity tracking, rendered in an interactive **Cytoscape.js** explorer with entity-type filtering, cluster inspection, neighborhood expansion, direct vs. inferred edge styling, and click-to-inspect evidence. Includes an automatic deterministic NLP fallback if the LLM is unavailable.
-
-### 5. Research Intelligence
-- **Research Gap Explorer**: Surfaces repeated limitations, high-attention topics, frequent methods, limited coverage areas, underexplored combinations, and grounded future questions (explicitly scoped to the uploaded collection).
-- **Methodology Comparison**: Structured comparison matrix across documents (Objective, Methodology, Models/Algorithms, Dataset, Metrics, Findings, Limitations).
-- **Research Timeline**: Chronological ordering using extracted metadata/text dates only—missing dates are marked `Undated` and never invented.
-
-### 6. Document Processing & Library
-- Supports **PDF** (page-level provenance + scanned-PDF detection), **DOCX** (heading-aware sections + tables), **XLSX/XLS** (all sheets preserved with `sheet_name` metadata), and **TXT**.
-- SHA-256 duplicate detection, persistent **SQLite** metadata/chunks/history, and persistent **ChromaDB** vector storage.
-- Deleting any document cleans up its physical upload, SQLite chunks/metadata, ChromaDB vectors, and cached corpus analyses.
+</div>
 
 ---
 
-## Architecture Overview
+## Table of Contents
 
-```text
-Document Upload (PDF / DOCX / XLSX / XLS / TXT)
-  └─▶ Validation & SHA-256 Duplicate Check
-        └─▶ Page / Sheet / Section Extraction + Metadata Enrichment
-              └─▶ SentenceSplitter Chunking (LlamaIndex)
-                    ├─▶ SQLite Persistence (documents, chunks, conversations, verifications, analyses)
-                    └─▶ ChromaDB Vector Indexing (all-MiniLM-L6-v2 or Gemini embeddings)
-                          │
-User Query / Claim ───────┴─▶ Hybrid Retriever (Chroma Cosine + BM25Okapi + RRF Fusion)
-                                └─▶ Deduplication & Local Cross-Encoder Reranking
-                                      └─▶ Grounded Synthesis (Google GenAI Gemini 3.5 Flash Lite)
-                                            └─▶ Strict Citation Validation & Evidence Inspector
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+- [Application Walkthrough](#application-walkthrough)
+  - [Editorial Landing Page (`/`)](#1-editorial-landing-page-)
+  - [Overview Dashboard](#2-overview-dashboard)
+  - [Document Library and Upload](#3-document-library-and-upload)
+  - [Research Chat, Citations, and Evidence Inspector](#4-research-chat-citations-and-evidence-inspector)
+  - [Claim Verification Engine](#5-claim-verification-engine)
+  - [Contradiction Lab](#6-contradiction-lab)
+  - [Knowledge Graph Explorer](#7-knowledge-graph-explorer)
+  - [Research Intelligence (Gaps, Methodologies, Timeline)](#8-research-intelligence-gaps-methodologies-timeline)
+  - [Workspace Settings](#9-workspace-settings)
+  - [Responsive Mobile Experience](#10-responsive-mobile-experience)
+- [System Architecture](#system-architecture)
+- [Technology Stack](#technology-stack)
+- [Installation Guide](#installation-guide)
+- [Environment Configuration](#environment-configuration)
+- [How to Use Query Nest](#how-to-use-query-nest)
+- [Supported File Formats and Limitations](#supported-file-formats-and-limitations)
+- [API Reference](#api-reference)
+- [Project Directory Structure](#project-directory-structure)
+- [Testing and Quality Assurance](#testing-and-quality-assurance)
+- [Security](#security)
+- [Troubleshooting](#troubleshooting)
+- [Performance and Limitations](#performance-and-limitations)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License and Acknowledgements](#license-and-acknowledgements)
+
+---
+
+## Project Overview
+
+**Query Nest** is a local-first, full-stack **Evidence Intelligence & Research Investigation Platform** built to help researchers, engineers, students, and technical analysts move beyond basic single-document PDF chatbots.
+
+### What Problem Does It Solve?
+Standard document chatbots concatenate raw chunks into an LLM prompt without separating direct facts from speculation, enforcing citation validity, checking cross-document disagreements, or tracking entity relationships across an entire collection.
+
+Query Nest addresses these gaps by grounding every workflow in a shared **Hybrid Retrieval + Evidence Validation Engine**:
+
+- **Verifiable Grounding**: Every `[C1]`, `[C2]` citation marker generated by the LLM is validated deterministically against retrieved chunk IDs stored in SQLite—invalid or fabricated tags are stripped automatically before rendering.
+- **Epistemic Transparency**: Research Chat explicitly splits every synthesis into **Supported by Documents**, **Reasonable Interpretations**, and **Not Established / Gaps**.
+- **Cross-Document Investigation**: Beyond Q&A, Query Nest verifies claims against closed-corpus evidence, surfaces cross-document contradictions with methodological context, maps extracted entities and clusters into an interactive Knowledge Graph, and compiles structured Research Gap, Methodology, and Timeline analyses.
+- **Local-First Persistence**: Uploaded files, extracted metadata, conversation history, claim verdicts, cached analyses, and dense vector embeddings persist locally in **SQLite** and **ChromaDB**.
+
+### How Query Nest Differs from a Basic PDF Chatbot
+
+| Capability | Typical PDF Chatbot | Query Nest |
+| :--- | :--- | :--- |
+| **Retrieval Strategy** | Single dense vector search | **Hybrid Vector (ChromaDB) + BM25Okapi + RRF Fusion ($k=60$) + CrossEncoder Reranking** |
+| **Citation Integrity** | Best-effort LLM text citations | **Deterministic chunk binding (`[C1]`)** with invalid tag stripping & score telemetry |
+| **Response Structure** | Unstructured prose | Separates **Direct Support**, **Reasonable Interpretations**, and **Evidence Gaps** |
+| **Verification & Conflicts** | Not supported | Dedicated **Claim Verification Engine** (4 verdicts) & **Contradiction Lab** |
+| **Graph & Intelligence** | Not supported | **NetworkX + Cytoscape.js Knowledge Graph**, **Gap Explorer**, **Methodology Matrix**, **Timeline** |
+| **Persistence** | Often session-only in RAM | Persistent **SQLite + ChromaDB** with document deletion cleanup |
+
+---
+
+## Key Features
+
+### 1. Grounded Multi-Turn Research Chat
+- **Three Investigation Modes**:
+  - **Direct Answer**: Crisp 2–4 paragraph synthesis anchored directly to top retrieved passages.
+  - **Deep Research**: Broad multi-document comparison retrieving at least 8 passages across sources.
+  - **Critical Review**: Examines assumptions, sample sizes, methodology limits, and evidence strength.
+- **Follow-Up Query Contextualization**: Short or anaphoric follow-up questions (*"How does that compare..."*, *"What were its limitations?"*) are rewritten into standalone search queries using recent turn history before hybrid retrieval runs.
+- **Collection Summaries**: One-click **Summarize Scope** samples representative chunks across all selected documents to build a cited multi-document synthesis.
+
+### 2. Traceable Evidence Inspector
+- Clicking any `[C1]` badge opens the right-hand **Evidence Inspector** drawer displaying the exact source filename, document title, page number or Excel sheet name, section heading, verbatim extracted passage, and per-stage retrieval metrics (**Vector similarity**, **BM25**, **Hybrid RRF**, and **CrossEncoder Rerank** scores).
+
+### 3. Closed-Corpus Claim Verification
+- Runs dual-angle hybrid retrieval (direct claim query + caveat/counter-evidence query) strictly against indexed documents.
+- Classifies statements into four transparent verdicts: **`SUPPORTED`**, **`PARTIALLY SUPPORTED`**, **`CONTRADICTED`**, or **`INSUFFICIENT EVIDENCE`**, accompanied by supporting vs. contradicting passage cards and scope warnings.
+
+### 4. Cross-Document Contradiction Lab
+- Scans across multiple documents (requires at least 2 indexed documents) to identify diverging conclusions or metrics while guarding against false positives.
+- Distinguishes **`Genuine Conflict`**, **`Contextual / Methodological Difference`**, and **`Potential Contradiction`**—filtering out same-document pairs and unmapped citations.
+
+### 5. Evidence-Grounded Knowledge Graph Explorer
+- Extracts 9 canonical entity types (`Algorithm`, `Dataset`, `Method`, `Metric`, `Organization`, `Researcher`, `Technology`, `Finding`, `Concept`) and 10 normalized directed relationship types (`USES`, `INTRODUCES`, `EVALUATES`, `COMPARES_WITH`, `IMPROVES`, `DEPENDS_ON`, `APPLIES_TO`, `ASSOCIATED_WITH`, `CONTRADICTS`, `EXTENDS`).
+- Performs deterministic alias merging, validates relationships against source chunks, runs **NetworkX** community detection to surface **Research Clusters**, highlights **Cross-Document Connections**, and renders an interactive **Cytoscape.js** explorer. Includes an automatic deterministic NLP fallback when no Gemini API key is configured.
+
+### 6. Research Intelligence Suite
+- **Research Gap Explorer**: Synthesizes repeated limitations, high-attention topics, frequent methods, limited coverage areas, underexplored combinations, and collection-scoped future research questions.
+- **Methodology Comparison**: Structured tabular comparison of objective, methodology, models/algorithms, dataset, metrics, findings, and limitations per document.
+- **Research Timeline**: Chronological research progression built strictly from extracted publication dates (`Undated` documents remain explicitly labeled rather than fabricated).
+
+---
+
+## Application Walkthrough
+
+### 1. Editorial Landing Page (`/`)
+The landing experience introduces Query Nest's core proposition, live corpus status strip (`Indexed Docs`, `Chunks`, `Engine`, `Recall@5`, `Citation Validity`), and direct CTAs into the research workspace (`/workspace`).
+
+<details>
+<summary>View Full Desktop Landing Page Screenshot</summary>
+
+![Query Nest Full Landing Page](docs/screenshots/landing-page-full.png)
+
+</details>
+
+---
+
+### 2. Overview Dashboard
+**Purpose**: Provides an immediate operational snapshot of local SQLite metadata, ChromaDB vectors, measured benchmark metrics, recent conversations, and claim verdicts.  
+**Interaction**: Click any conversation to reopen it in Research Chat, jump to Claim Verification, or open Document Library.
+
+![Query Nest Overview Dashboard](docs/screenshots/overview-dashboard.png)
+
+---
+
+### 3. Document Library and Upload
+**Purpose**: Manages multi-format document ingestion, duplicate detection, search/type filtering, deletion, and measured evaluation reporting (`evaluation/evaluation_results.json`).  
+**Interaction**: Drag-and-drop or browse for `.pdf`, `.docx`, `.xlsx`, `.xls`, or `.txt` files, load the built-in 4-document sample corpus, filter indexed entries, inspect chunk counts/dates, or delete individual documents (which cascades cleanup across uploads, SQLite, ChromaDB, and cached corpus analyses).
+
+| Document Upload Queue | Indexed Collection & Evaluation Metrics |
+| :---: | :---: |
+| ![Document Upload Queue](docs/screenshots/document-upload.png) | ![Document Library](docs/screenshots/document-library.png) |
+
+---
+
+### 4. Research Chat, Citations, and Evidence Inspector
+**Purpose**: Primary multi-turn Q&A workspace scoped across all indexed documents or a sidebar-selected subset.  
+**Interaction**: Choose **Direct Answer**, **Deep Research**, or **Critical Review**, send a question (`Ctrl+Enter`), inspect the structured epistemic cards below the prose answer, and click any `[C1]` citation pill to open the **Evidence Inspector** drawer with exact chunk text and retrieval scores.
+
+![Research Chat Interface](docs/screenshots/chat-interface.png)
+
+| Epistemic Breakdown & Source Strip | Open Evidence Inspector Drawer |
+| :---: | :---: |
+| ![Research Chat Citations](docs/screenshots/chat-citations.png) | ![Evidence Inspector Drawer](docs/screenshots/evidence-inspector.png) |
+
+---
+
+### 5. Claim Verification Engine
+**Purpose**: Evaluates specific statements strictly against the indexed document corpus without relying on open-web assumptions.  
+**Interaction**: Enter a statement or select a preset sample claim and click **Verify Claim** to receive a verdict badge, confidence rating, reasoned explanation, condition comparison, and clickable supporting/contradicting chunks.
+
+![Claim Verification Engine](docs/screenshots/claim-verification.png)
+
+---
+
+### 6. Contradiction Lab
+**Purpose**: Surfaces disagreements across multiple indexed documents while distinguishing genuine conflicts from methodological differences (such as chunk sizes paired with rerankers or differing evaluation sets).  
+**Interaction**: Optionally supply a topic focus (e.g., `chunk size`, `reranking latency`), click **Analyze Contradictions**, and compare side-by-side citations with contextual explanations.
+
+![Contradiction Lab](docs/screenshots/contradictions.png)
+
+---
+
+### 7. Knowledge Graph Explorer
+**Purpose**: Visualizes how entities, algorithms, researchers, datasets, and metrics connect across the collection.  
+**Interaction**: Click **Load Graph** (or **Rebuild Graph**), switch layouts (`Force-Directed (COSE)`, `Clustered Concentric`, `Hierarchy`, `Circle`), filter by entity type, relationship confidence (`All Relations`, `Direct Only`, `Inferred Only`), or Research Cluster pill, search nodes, and inspect connected documents and verbatim excerpts in the right-hand **Entity & Relationship Inspector**.
+
+![Knowledge Graph Explorer](docs/screenshots/knowledge-graph.png)
+
+---
+
+### 8. Research Intelligence (Gaps, Methodologies, Timeline)
+**Purpose**: Provides collection-wide analytical views across three sub-tabs sharing one corpus-signature cache.
+
+| Research Gap Explorer (Top View) | Research Gap Explorer (Detailed Cards) |
+| :---: | :---: |
+| ![Research Intelligence](docs/screenshots/research-intelligence.png) | ![Research Gaps Details](docs/screenshots/research-gaps.png) |
+
+| Structured Methodology Comparison | Chronological Research Timeline |
+| :---: | :---: |
+| ![Methodology Comparison](docs/screenshots/methodologies.png) | ![Research Timeline](docs/screenshots/timeline.png) |
+
+---
+
+### 9. Workspace Settings
+**Purpose**: Configures active Gemini model (`gemini-3.5-flash-lite`, `gemini-3.5-flash`, `gemini-flash-lite-latest`), default chat mode, Cross-Encoder reranker toggle, researcher profile, and Dark Editorial / Light Paper reader themes—while keeping credentials loaded from `.env.local` strictly masked (`••••••XXXX`).
+
+![Workspace Settings](docs/screenshots/settings.png)
+
+---
+
+### 10. Responsive Mobile Experience
+Tested at `390 × 844` with a slide-out navigation rail (`#mobileMenuBtn`), stacked layouts, and zero horizontal overflow across views.
+
+| Mobile Landing (`390×844`) | Mobile Sidebar Drawer (`390×844`) | Mobile Research Chat (`390×844`) |
+| :---: | :---: | :---: |
+| ![Mobile Landing](docs/screenshots/mobile-landing.png) | ![Mobile Workspace Drawer](docs/screenshots/mobile-workspace.png) | ![Mobile Research Chat](docs/screenshots/mobile-chat.png) |
+
+---
+
+## System Architecture
+
+### High-Level Architecture
+
+```mermaid
+flowchart TB
+    UI["Frontend UI — Landing & Workspace (HTML · CSS Tokens · Vanilla JS · DOMPurify · Cytoscape.js)"]
+    Flask["Flask App Factory (app.py) — Web & REST Blueprints (backend/routes/api.py)"]
+
+    subgraph Core["Application Services & Modules"]
+        Ingest["IngestionService — Validation, SHA-256, Extract, Chunk"]
+        Evidence["EvidenceEngine — Follow-Up Rewrite, Grounded Chat, Citations"]
+        Verify["ClaimVerifier — Dual Retrieval & 4 Verdicts"]
+        Contra["ContradictionLab — Cross-Doc Conflict Screening"]
+        Graph["KnowledgeGraphBuilder — Alias Merge, NetworkX Clusters, NLP Fallback"]
+        Intel["ResearchIntelligenceService — Gaps, Methodologies, Timeline"]
+    end
+
+    subgraph Engine["Hybrid Retrieval & AI Layer"]
+        Ret["HybridRetriever — ChromaDB Cosine + BM25Okapi + RRF Fusion (k=60)"]
+        Rerank["Local CrossEncoder Reranker (ms-marco-MiniLM-L-6-v2)"]
+        Embed["EmbeddingService — all-MiniLM-L6-v2 (local) or gemini-embedding-001"]
+        LLM["LLMService (google-genai SDK) — Gemini Synthesis & JSON Parsing"]
+    end
+
+    subgraph Store["Local Persistent Storage (storage/)"]
+        DB["SQLite (query_nest.db) — documents, chunks, conversations, analyses, settings"]
+        Chroma["ChromaDB PersistentClient (query_nest_evidence)"]
+        Files["Uploaded Files (storage/uploads/)"]
+    end
+
+    UI <--> Flask
+    Flask --> Ingest
+    Flask --> Evidence
+    Flask --> Verify
+    Flask --> Contra
+    Flask --> Graph
+    Flask --> Intel
+
+    Ingest --> Files
+    Ingest --> DB
+    Ingest --> Ret
+    Ret --> Embed
+    Ret --> Chroma
+    Ret --> DB
+    Ret --> Rerank
+
+    Evidence --> Ret
+    Evidence --> LLM
+    Evidence --> DB
+    Verify --> Ret
+    Verify --> LLM
+    Verify --> DB
+    Contra --> LLM
+    Contra --> DB
+    Graph --> LLM
+    Graph --> DB
+    Intel --> LLM
+    Intel --> DB
+```
+
+### Document Ingestion Pipeline
+
+```mermaid
+flowchart LR
+    A["File Upload / Sample Corpus"] --> B["Extension & 0-Byte Validation (.pdf .docx .xlsx .xls .txt, max 100 MB)"]
+    B --> C["SHA-256 Duplicate Check in SQLite documents"]
+    C --> D["Format Extraction — Pages (PDF), Headings/Tables (DOCX), All Sheets (Excel), Blocks (TXT)"]
+    D --> E{"Extractable Text?"}
+    E -- "No (Scanned PDF / Empty)" --> F["Reject with Explicit Error"]
+    E -- "Yes" --> G["LlamaIndex SentenceSplitter (chunk_size=750, overlap=120)"]
+    G --> H["Preserve Metadata (doc_id, filename, page, sheet, heading, date)"]
+    H --> I["Store Chunks in SQLite"]
+    H --> J["Embed & Upsert Vectors in ChromaDB"]
+    J --> K["Invalidate Cached Analyses & Mark BM25 Dirty"]
+```
+
+### Query Processing, Hybrid Retrieval & Citation Validation Workflow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Workspace UI
+    participant API as POST /api/chat
+    participant EE as EvidenceEngine
+    participant HR as HybridRetriever
+    participant LLM as Gemini LLMService
+    participant DB as SQLite (query_nest.db)
+
+    User->>UI: Submit question + mode + optional doc scope
+    UI->>API: JSON payload (question, conversation_id, mode, document_ids)
+    API->>EE: answer_question(...)
+    EE->>DB: Check indexed documents & recent conversation turns
+    opt Short or follow-up question
+        EE->>LLM: Rewrite into standalone search query
+    end
+    EE->>HR: retrieve(query, top_k)
+    HR->>HR: Vector Top-12 (ChromaDB) + BM25 Top-12 -> RRF (k=60)
+    HR->>HR: Jaccard Deduplication (>=0.85) + CrossEncoder Rerank
+    HR-->>EE: Top-K Ranked Chunks ([C1]..[Cn]) + Scores
+    EE->>LLM: generate_json(evidence + mode instructions)
+    LLM-->>EE: JSON (answer_markdown, supported, interpretations, gaps, cited_ids)
+    EE->>EE: validate_and_bind_citations() strips invalid tags
+    EE->>DB: Persist user + assistant messages & citations
+    EE-->>UI: Structured response + latency/citation telemetry
+```
+
+### Knowledge Graph Workflow
+
+```mermaid
+flowchart LR
+    S["Sample Representative Chunks Across Indexed Docs"] --> M{"GEMINI_API_KEY Configured?"}
+    M -- "Yes" --> L["LLM Contextual Entity & Relation Extraction with Alias Merging"]
+    M -- "No / Unavailable" --> N["Deterministic NLP Pattern Fallback"]
+    L --> V["Chunk Grounding Validation & Direct vs Inferred Tagging"]
+    N --> V
+    V --> NX["NetworkX DiGraph & Greedy Modularity Clustering"]
+    NX --> CD["Cross-Document Shared Entity Indexing"]
+    CD --> Cache["Cache in SQLite analyses by corpus_signature"]
+    Cache --> Cy["Render Interactive Cytoscape.js Canvas + Inspector"]
 ```
 
 ---
 
-## Project Structure
+## Technology Stack
 
-```text
-query-nest/
-├── app.py                     # Flask application factory & entrypoint
-├── config.py                  # Environment, storage paths, and retrieval settings
-├── requirements.txt           # Python dependencies
-├── .env.example               # Environment variable template
-├── pytest.ini                 # Pytest configuration
-├── backend/
-│   ├── analysis/              # ClaimVerifier, ContradictionLab, ResearchIntelligenceService
-│   ├── database/              # SQLite DatabaseManager & schema
-│   ├── evidence/              # EvidenceEngine & citation validator
-│   ├── graph/                 # KnowledgeGraphBuilder (LLM + NLP fallback + NetworkX)
-│   ├── ingestion/             # Multi-format extractors & metadata-preserving chunker
-│   ├── retrieval/             # HybridRetriever (ChromaDB + BM25 + RRF + CrossEncoder)
-│   ├── routes/                # Flask web & REST API blueprints (/api/*)
-│   └── services/              # Google GenAI LLMService, EmbeddingService, IngestionService
-├── frontend/
-│   ├── templates/
-│   │   ├── landing.html       # Editorial landing page (/)
-│   │   └── index.html         # Multi-module research workspace (/workspace)
-│   └── static/
-│       ├── css/               # tokens.css, landing.css, styles.css (dark/light themes)
-│       └── js/app.js          # Safe DOMPurify + Marked + Cytoscape workspace controller
-├── sample_corpus/             # 4 curated sample research files (3 papers + multi-sheet XLSX)
-├── tests/                     # Automated pytest suite
-├── evaluation/                # Benchmark dataset & real execution evaluation runner
-└── storage/                   # Local runtime uploads, ChromaDB, and SQLite DB (gitignored)
-```
+| Layer | Technologies Used | Purpose in Query Nest |
+| :--- | :--- | :--- |
+| **Language & Runtime** | Python 3.10+ (verified on Python 3.12.7) | Backend orchestration, ingestion, retrieval, and tests |
+| **Backend Framework** | Flask `>=3.0.3`, Werkzeug `>=3.0.3` | Application factory, blueprints, REST API, safe filename handling, 413 payload limits |
+| **Frontend UI** | HTML5, Vanilla CSS (`tokens.css`, `styles.css`, `landing.css`), Vanilla JS (`app.js`) | Multi-module workspace UI, Evidence Inspector, theme toggle, responsive mobile navigation |
+| **Frontend Libraries (CDN)** | Marked, DOMPurify `3.1.6`, Cytoscape.js `3.30.2` | Markdown rendering, XSS sanitization, interactive Knowledge Graph canvas |
+| **LLM Integration** | `google-genai >=1.0.0`, `llama-index-llms-google-genai >=0.3.0`, `dirtyjson` (transitive) | Grounded synthesis, structured JSON parsing, tolerant malformed JSON recovery |
+| **Document Processing** | `pypdf >=5.0.0`, `python-docx >=1.1.2`, `pandas >=2.2.2`, `openpyxl >=3.1.2`, `xlrd >=2.0.1` | Multi-format extraction across PDFs, Word docs/tables, multi-sheet Excel workbooks, and TXT |
+| **Chunking** | `llama-index-core >=0.13.0` (`SentenceSplitter`) | Sentence-aware overlapping chunking (`chunk_size=750`, `chunk_overlap=120`) |
+| **Embeddings & Reranking** | `sentence-transformers >=3.0.0` (`all-MiniLM-L6-v2`, `ms-marco-MiniLM-L-6-v2`), `llama-index-embeddings-google-genai >=0.3.0` | Local 384-dim embeddings (or optional Gemini embeddings) and second-stage Cross-Encoder reranking |
+| **Vector & Sparse Retrieval** | `chromadb >=0.6.0`, `rank-bm25 >=0.2.2` | Persistent cosine vector storage combined with lexical BM25Okapi scoring & RRF fusion |
+| **Graph & Network Analysis** | `networkx >=3.3` | Directed entity graph metrics, greedy modularity cluster detection, degree stats |
+| **Relational Storage** | Python `sqlite3` (`storage/database/query_nest.db`) | Document metadata, chunk text/provenance, conversations, claim verdicts, cached analyses, settings |
+| **Config & Testing** | `python-dotenv >=1.0.1`, `pytest >=8.0.0` | `.env.local`/`.env` loading and 16-test automated backend regression suite |
 
 ---
 
-## Setup & Installation
+## Installation Guide
 
 ### Prerequisites
-- Python **3.10+** (verified on Python 3.12.7)
-- A Google **Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
+- **Python 3.10+** (verified on Python **3.12.7**)
+- **Git**
+- A **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/) (local retrieval & NLP Knowledge Graph fallback still run without a key, while LLM reasoning modules require it)
 
-### 1. Create & Activate Virtual Environment
-```bash
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
-```
+### Step-by-Step Setup
 
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Aritrraa/Query-Nest---Document-RAG_AI-Assistant.git
+   cd Query-Nest---Document-RAG_AI-Assistant
+   ```
 
-### 3. Configure Environment Variables
-Copy `.env.example` to `.env.local` and set your key:
-```bash
-# Windows:
-copy .env.example .env.local
-# macOS/Linux:
-cp .env.example .env.local
-```
-Then edit `.env.local`:
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
-GEMINI_EMBED_MODEL=gemini-embedding-001
-EMBEDDING_PROVIDER=local
-USE_RERANKER=true
-PORT=5000
-MAX_UPLOAD_MB=100
-FLASK_SECRET_KEY=replace-with-a-long-random-string
-```
-- `EMBEDDING_PROVIDER=local` uses `sentence-transformers/all-MiniLM-L6-v2` locally for fast, zero-rate-limit indexing; set `EMBEDDING_PROVIDER=gemini` to use `gemini-embedding-001`.
-- `USE_RERANKER=true` enables `cross-encoder/ms-marco-MiniLM-L-6-v2` reranking with automatic RRF fallback if unavailable.
-- Preferences updated in workspace **Settings** (`llm_model`, `use_reranker`, `default_chat_mode`, researcher profile) persist in SQLite `workspace_settings` and override environment defaults at startup.
+2. **Create a virtual environment**
+   ```bash
+   python -m venv venv
+   ```
 
-### 4. Run the Application
-```bash
-python app.py
-```
-1. Open `http://127.0.0.1:5000/` for the **Editorial Landing Page**.
-2. Click **Open Research Workspace** (or visit `http://127.0.0.1:5000/workspace`) to launch the workspace.
-3. Click **Load Sample Corpus** in the left sidebar (`Corpus Scope`) or inside **Document Library** to index the pre-built 4-document research collection immediately, or drag and drop your own PDF/DOCX/XLSX/XLS/TXT files.
-4. Explore **Overview**, **Research Chat**, **Claim Verification**, **Contradiction Lab**, **Knowledge Graph**, **Research Intelligence**, **Methodology Comparison**, **Research Timeline**, and **Settings**.
+3. **Activate the virtual environment**
+   - **Windows PowerShell:**
+     ```powershell
+     .\venv\Scripts\Activate.ps1
+     ```
+     *(If PowerShell blocks script execution, run `.\venv\Scripts\activate.bat` in Command Prompt or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once in PowerShell.)*
+   - **macOS / Linux:**
+     ```bash
+     source venv/bin/activate
+     ```
+
+4. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+5. **Configure environment variables**
+   - **Windows PowerShell / CMD:**
+     ```powershell
+     copy .env.example .env.local
+     ```
+   - **macOS / Linux:**
+     ```bash
+     cp .env.example .env.local
+     ```
+   Open `.env.local` and set `GEMINI_API_KEY` (plus a random `FLASK_SECRET_KEY`).
+
+6. **Start the Flask server**
+   ```bash
+   python app.py
+   ```
+
+7. **Open Query Nest in your browser**
+   - Landing page: `http://127.0.0.1:5000/`
+   - Direct workspace URL: `http://127.0.0.1:5000/workspace`
 
 ---
 
-## Testing & Evaluation
+## Environment Configuration
 
-### Run Automated Tests
+`config.py` loads `.env.local` first and falls back to `.env`. Never commit `.env` or `.env.local` (both are gitignored).
+
+### Variable Reference (from `.env.example` and `config.py`)
+
+| Variable | Required? | Default Value | Description |
+| :--- | :---: | :--- | :--- |
+| `GEMINI_API_KEY` | Yes (for AI reasoning) | `""` | Google AI Studio key used by `LLMService` (and Gemini embeddings if enabled) |
+| `GEMINI_CHAT_MODEL` | Optional | `gemini-3.5-flash-lite` | Default Gemini model unless overridden cleanly in workspace **Settings** |
+| `GEMINI_EMBED_MODEL` | Optional | `gemini-embedding-001` | Embedding model used only when `EMBEDDING_PROVIDER=gemini` |
+| `EMBEDDING_PROVIDER` | Optional | `local` | `"local"` (`sentence-transformers/all-MiniLM-L6-v2`) or `"gemini"` |
+| `USE_RERANKER` | Optional | `true` | Enables local `cross-encoder/ms-marco-MiniLM-L-6-v2` second-stage reranking |
+| `FLASK_SECRET_KEY` | Recommended | Auto-generated in `storage/.flask_secret_key` | Flask session secret key |
+| `PORT` | Optional | `5000` | Port Flask listens on (`host="0.0.0.0"`) |
+| `MAX_UPLOAD_MB` | Optional | `100` | Maximum HTTP upload payload size in megabytes (`413` if exceeded) |
+| `CHUNK_SIZE` | Optional | `750` | Target `SentenceSplitter` chunk size in tokens |
+| `CHUNK_OVERLAP` | Optional | `120` | Overlap between consecutive chunks |
+| `TOP_K_VECTOR` | Optional | `12` | Candidate count fetched from ChromaDB cosine similarity |
+| `TOP_K_BM25` | Optional | `12` | Candidate count fetched from BM25Okapi lexical scoring |
+| `TOP_K_FINAL` | Optional | `6` | Default top evidence chunks passed into synthesis |
+| `LLM_TIMEOUT_SECONDS` | Optional | `45` | HTTP timeout in seconds per Gemini SDK call |
+
+### Important Configuration Behavior
+- **Settings Override Precedence**: Changing `llm_model` or `use_reranker` in workspace **Settings** saves preferences in SQLite `workspace_settings`, which takes precedence over `.env.local` on subsequent restarts. Transient `404/503/504` fallback calls log `last_used_model` without overwriting your configured `llm_model`.
+- **When `GEMINI_API_KEY` Is Missing**: The Flask server still starts, documents still upload/index locally with `all-MiniLM-L6-v2` + BM25, and **Knowledge Graph** falls back to deterministic NLP entity extraction. Chat, summarization, Claim Verification, Contradiction Lab, and Research Intelligence return structured `503` (`llm_unavailable`) guidance instead of failing silently.
+
+---
+
+## How to Use Query Nest
+
+1. **Start the application**: Run `python app.py` and open `http://127.0.0.1:5000/`. You will see the editorial landing page displaying live corpus stats.
+2. **Enter the workspace**: Click **Open Workspace →** (or **Enter Research Workspace →**) to open `http://127.0.0.1:5000/workspace`.
+3. **Load the sample corpus**: Click **Load Sample Corpus** in the bottom-left **Corpus Scope** sidebar or inside **Document Library**. Four sample files (`01_hybrid_retrieval_study_2023.txt`, `02_chunking_granularity_2024.txt`, `03_long_context_vs_rag_2025.txt`, and multi-sheet `04_rag_benchmark_summary.xlsx`) will be indexed into `17` chunks/vectors.
+4. **Upload your own documents**: Open **Document Library**, drag files into the upload dropzone (or click to browse), review queued files, and click **Upload & Index**.
+5. **Confirm indexing status**: Watch the status bar and library table until each file shows `INDEXED` alongside its page/sheet count and chunk count. Duplicates matching an existing SHA-256 hash are automatically flagged and skipped.
+6. **Ask a research question**: Switch to **Research Chat**, choose a mode (**Direct Answer**, **Deep Research**, or **Critical Review**), optionally narrow document checkboxes under **Corpus Scope**, enter a question, and press **Ask Evidence Engine** (`Ctrl+Enter`).
+7. **Read the structured response**: Inspect the main synthesized answer along with the three epistemic cards below it: **Supported by Documents**, **Reasonable Interpretations**, and **Not Established / Gaps**.
+8. **Follow inline citations**: Notice numbered badges such as `[C1]` and `[C2]` inline and in the source bar beneath each message. Invalid markers not backed by retrieved chunks are stripped before display.
+9. **Inspect original passages**: Click any `[C1]` pill to slide open the right-hand **Evidence Inspector** showing exact filename, page/sheet/section location, verbatim text, and Vector/BM25/Hybrid RRF/Rerank scores.
+10. **Verify a claim**: Open **Claim Verification**, enter a research statement (or click a sample claim pill), and click **Verify Claim** to review the verdict (`SUPPORTED`, `PARTIALLY SUPPORTED`, `CONTRADICTED`, `INSUFFICIENT EVIDENCE`) and side-by-side supporting/contradicting passages.
+11. **Explore contradictions**: Open **Contradiction Lab**, optionally enter a topic focus, and click **Analyze Contradictions** to uncover cross-document disagreements explained in experimental context.
+12. **Generate and explore the Knowledge Graph**: Open **Knowledge Graph**, click **Load Graph**, switch layouts or filters (`All Types`, `All Clusters`, `Direct Only` vs `Inferred Only`), search entities, and click any node, edge, cluster pill, or cross-document item to examine shared evidence.
+13. **Explore Research Intelligence**: Open **Research Intelligence**, click **Run Analysis**, and inspect collection-level repeated limitations, high-attention topics, frequent methods, limited coverage areas, and future research questions.
+14. **Compare methodologies and timelines**: Switch to **Methodology Comparison** for a document-by-document structured table or **Research Timeline** for chronological progression (`Run Analysis` generates or loads cached results).
+15. **Manage settings and sessions**: Open **Settings** to switch active Gemini model, toggle the Cross-Encoder reranker, change default chat mode, or toggle Dark Editorial / Light Paper theme. Reopen saved sessions from **Overview**, start fresh via **New Session**, or delete the active session from SQLite using **Clear Chat**.
+
+---
+
+## Supported File Formats and Limitations
+
+| Extension | Extractor Used | Provenance Metadata Preserved | Notes & Constraints |
+| :--- | :--- | :--- | :--- |
+| `.pdf` | `pypdf.PdfReader` | Per-page `page_number`, `section_heading`, PDF `/Title`, `/Author`, `/CreationDate` | Encrypted PDFs without empty-password access raise a clear error; **scanned image-only PDFs** with no text layer are rejected explicitly (`no extractable text layer`) |
+| `.docx` | `python-docx` | Heading-split `section_heading`, sequential `section_num`, tables (`[Table N]`), core properties | Paragraphs without headings still flush into indexed sections |
+| `.xlsx` | `pandas` + `openpyxl` | Iterates **all sheets**; preserves `sheet_name` and `Sheet: <name>` heading | Skips completely empty sheets; fails clearly if no populated rows exist |
+| `.xls` | `pandas.ExcelFile` | Same multi-sheet preservation as `.xlsx` | Requires `xlrd` (`>=2.0.1`, included in `requirements.txt`) |
+| `.txt` | UTF-8 (`errors="replace"`) | Splits by Markdown headings (`#`–`###`) or ~2,500-char blocks with sequential sections | Empty 0-byte or whitespace-only files are rejected |
+
+- **Upload Limits**: Enforced at `MAX_UPLOAD_MB` (default **100 MB** → returns JSON `413`). Empty `0`-byte files and disallowed extensions return `400`.
+- **Duplicate Prevention**: File bytes are hashed with SHA-256 (`compute_file_hash`); uploading an identical file returns duplicate status cleanly without re-indexing.
+
+---
+
+## API Reference
+
+All API routes are mounted under `/api` (plus 2 HTML template routes on `/`).
+
+### Web Pages
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/` | Renders the editorial landing page (`landing.html`) |
+| `GET` | `/workspace` | Renders the main interactive research workspace (`index.html`) |
+
+### Health & Settings
+| Method | Endpoint | Purpose | Request / Notes |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Runtime operational status | Returns `status`, `indexed_documents`, `total_chunks`, `vector_count`, `llm_configured`, `llm_model`, `last_used_model`, `embedding_provider`, `corpus_signature` |
+| `GET` | `/api/settings` | Read workspace preferences & masked provider config | Never returns plaintext `GEMINI_API_KEY` (`api_key_masked`: `"••••••XXXX"`) |
+| `POST` | `/api/settings` | Persist preferences in SQLite `workspace_settings` | JSON body: `llm_model`, `use_reranker`, `default_chat_mode`, `researcher_name`, `researcher_org` |
+
+<details>
+<summary>Example: GET /api/health Response</summary>
+
+```json
+{
+  "status": "ok",
+  "indexed_documents": 4,
+  "total_chunks": 17,
+  "vector_count": 17,
+  "llm_configured": true,
+  "llm_model": "gemini-3.5-flash-lite",
+  "last_used_model": "gemini-3.5-flash-lite",
+  "embedding_provider": "local",
+  "corpus_signature": "d4f138cd054f007c"
+}
+```
+
+</details>
+
+### Document Library & Ingestion
+| Method | Endpoint | Purpose | Request Body / Params |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/documents` | List all indexed/stored documents | None |
+| `POST` | `/api/documents/upload` | Upload & index one or more files | `multipart/form-data` with field `file` (`200`, `207` partial, `400`, or `413`) |
+| `DELETE` | `/api/documents/<document_id>` | Delete a document cleanly | Removes physical file, SQLite chunks/metadata, Chroma vectors, and cached analyses |
+| `POST` | `/api/documents/clear` | Clear entire corpus library | Removes all documents, chunks, vectors, verifications, and cached analyses |
+| `POST` | `/api/sample-corpus/load` | Index files in `sample_corpus/` | Skips already-indexed SHA-256 matches |
+
+### Conversations & Research Chat
+| Method | Endpoint | Purpose | Request Body |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/conversations` | List persisted non-empty conversations with `message_count` | None |
+| `POST` | `/api/conversations` | Create a new conversation record explicitly | Optional JSON `{"title": "..."}` |
+| `GET` | `/api/conversations/<conversation_id>/messages` | Fetch ordered conversation history & citations | None |
+| `DELETE` | `/api/conversations/<conversation_id>` | Delete conversation & its messages | None |
+| `POST` | `/api/chat` | Run grounded multi-turn RAG Q&A | JSON: `{"question": "...", "conversation_id": null, "mode": "direct \| deep_research \| critical_review", "document_ids": []}` |
+| `POST` | `/api/summarize` | Generate cited summary across selected docs | JSON: `{"document_ids": []}` (optional filter) |
+
+<details>
+<summary>Example: POST /api/chat Request & Response Shape</summary>
+
+```json
+// Request
+{
+  "question": "Compare the main methodologies and experimental datasets across the uploaded documents.",
+  "mode": "direct",
+  "document_ids": []
+}
+
+// Response (abbreviated)
+{
+  "conversation_id": "0ab6947f-5dc7-4f93-bc74-686249d7cc04",
+  "mode": "direct",
+  "answer_markdown": "...",
+  "supported_by_documents": ["... [C1]"],
+  "reasonable_interpretations": ["..."],
+  "gaps_or_unestablished": ["..."],
+  "citations": [
+    {
+      "citation_id": "C1",
+      "chunk_id": "4ed2e6d139f8_c0002",
+      "filename": "02_chunking_granularity_2024.txt",
+      "location": "Page 3 · Methodology",
+      "vector_score": 0.3392,
+      "bm25_score": 3.4141
+    }
+  ],
+  "telemetry": {
+    "retrieval_latency_ms": 12653.77,
+    "total_latency_ms": 29221.68,
+    "chunks_retrieved": 6,
+    "reranked": true,
+    "stripped_invalid_citations": []
+  }
+}
+```
+
+</details>
+
+### Analysis, Knowledge Graph, Intelligence & Evaluation
+| Method | Endpoint | Purpose | Request Body |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/verify-claim` | Closed-corpus verification against indexed docs | JSON: `{"claim": "...", "document_ids": []}` |
+| `GET` | `/api/verifications` | List saved claim verification verdicts | None |
+| `POST` | `/api/contradictions` | Cross-document contradiction & tension scan | JSON: `{"document_ids": [], "topic_focus": "", "force_refresh": false}` |
+| `POST` | `/api/knowledge-graph` | Build/return grounded entity & cluster graph | JSON: `{"document_ids": [], "force_refresh": false}` |
+| `POST` | `/api/intelligence/gaps` | Research Gap Explorer analysis | JSON: `{"document_ids": [], "force_refresh": false}` |
+| `POST` | `/api/intelligence/methodologies` | Structured Methodology Comparison table | JSON: `{"document_ids": [], "force_refresh": false}` |
+| `POST` | `/api/intelligence/timeline` | Chronological Research Timeline extraction | JSON: `{"document_ids": [], "force_refresh": false}` |
+| `GET` | `/api/evaluation` | Read latest measured metrics from `evaluation/evaluation_results.json` | None |
+
+---
+
+## Project Directory Structure
+
+```text
+Query-Nest/
+├── app.py                              # Flask application factory (create_app) & local server entrypoint
+├── config.py                           # Environment loading (.env.local/.env), paths, RAG & timeout defaults
+├── requirements.txt                    # Python dependencies for runtime and pytest
+├── pytest.ini                          # Pytest test discovery configuration
+├── .env.example                        # Safe environment variable template (placeholders only)
+├── .gitignore                          # Excludes .env*, storage/, uploads/, venv/, caches, IDE settings
+│
+├── backend/
+│   ├── analysis/
+│   │   ├── claim_verifier.py           # Closed-corpus 4-verdict claim evaluator
+│   │   ├── contradiction_lab.py        # Multi-document conflict & context analyzer
+│   │   └── research_intelligence.py    # Research gaps, methodology matrix, chronological timeline
+│   ├── database/
+│   │   └── db.py                       # SQLite DatabaseManager (docs, chunks, chats, analyses, settings)
+│   ├── evidence/
+│   │   └── evidence_engine.py          # Multi-turn follow-up rewriter, RAG chat & strict citation binding
+│   ├── graph/
+│   │   └── knowledge_graph.py          # Entity/relation normalization, NetworkX clusters, NLP fallback
+│   ├── ingestion/
+│   │   ├── extractor.py                # PDF, DOCX, multi-sheet XLSX/XLS & TXT extraction + metadata
+│   │   └── chunker.py                  # LlamaIndex SentenceSplitter metadata-preserving chunker
+│   ├── retrieval/
+│   │   └── hybrid_retriever.py         # ChromaDB cosine + BM25Okapi + RRF fusion + CrossEncoder reranker
+│   ├── routes/
+│   │   └── api.py                      # Web views (/, /workspace) and all 22 /api/* REST handlers
+│   └── services/
+│       ├── llm_service.py              # Google GenAI SDK wrapper + EmbeddingService + error normalization
+│       └── ingestion_service.py        # Upload validation, SHA-256 dedup, indexing & deletion cleanup
+│
+├── frontend/
+│   ├── templates/
+│   │   ├── landing.html                # Editorial landing page (/)
+│   │   └── index.html                  # Research workspace shell & modules (/workspace)
+│   └── static/
+│       ├── css/                        # tokens.css, landing.css, styles.css (Dark Editorial & Light Paper)
+│       └── js/app.js                   # Workspace state, API integration, Cytoscape, DOMPurify rendering
+│
+├── sample_corpus/                      # 4 sample files (3 research papers + 2-sheet Excel benchmark)
+├── evaluation/
+│   ├── benchmark_questions.json        # 20 QA + 6 claim validation benchmark cases
+│   ├── evaluation_results.json         # Stored benchmark execution measurements
+│   └── run_eval.py                     # Automated RAG & claim evaluation runner
+├── tests/                              # 5 pytest modules (16 automated backend & security tests)
+├── docs/
+│   ├── screenshots/                    # Verified desktop (1440x900) and mobile (390x844) screenshots
+│   └── ui-redesign/                    # Design system documentation and redesign artifacts
+└── storage/                            # Gitignored local runtime uploads, ChromaDB index, & SQLite DB
+```
+
+---
+
+## Testing and Quality Assurance
+
+### 1. Run the Automated Backend Suite
 ```bash
 python -m pytest -v
 ```
+Current suite coverage (**16 tests** across 5 test files):
+- `tests/test_ingestion_and_storage.py`: DOCX & multi-sheet XLSX metadata preservation, SHA-256 duplicate rejection, persistence, deletion cleanup, and scanned image-only PDF rejection.
+- `tests/test_retrieval_and_citations.py`: Hybrid retrieval with document-ID filtering and fabricated `[Cx]` citation stripping.
+- `tests/test_analysis_and_api.py`: End-to-end API workflow across sample loading, chat, claim verification, contradiction scan, Knowledge Graph, Research Intelligence, and document deletion.
+- `tests/test_knowledge_graph.py`: Entity/relation alias normalization, duplicate entity merging, chunk grounding validation, NetworkX clusters, and cross-document entity detection.
+- `tests/test_audit_edge_cases.py`: Multi-format upload + restart persistence, upload size/extension validation (`400`/`413`), LLM missing-key/403/429/timeout/malformed JSON handling, XSS sanitization checks, masked settings API, model consistency, and empty conversation prevention.
 
-### Run Retrieval & End-to-End Evaluation Benchmark
+### 2. Run Bytecode Compilation Check
+```bash
+python -m compileall -q app.py config.py backend evaluation tests
+```
+
+### 3. Run the Retrieval & End-to-End Evaluation Benchmark
 ```bash
 python evaluation/run_eval.py
 ```
-Results are saved to `evaluation/evaluation_results.json` and displayed inside **Overview** and **Document Library → Retrieval & Evaluation Metrics**.
+Recorded measurements stored in `evaluation/evaluation_results.json` (run `2026-12-08T18:32:10Z` on the 4-document sample corpus):
+
+| Measured Metric | Recorded Result |
+| :--- | :--- |
+| Benchmark QA Queries Evaluated | **20** |
+| **Recall@5** | **1.000** (`100%`) |
+| **MRR@5** | **0.908** |
+| **Citation Validity Rate** | **1.000** (`100%`) |
+| **Claim Verification Accuracy (6 claims)** | **0.833** (`5 / 6`) |
+| Warm Retrieval Latency (avg) | **1026.69 ms** |
+| End-to-End Synthesis Latency (avg) | **8493.50 ms** |
+
+### 4. Optional Playwright UI Verification
+`playwright` is not required for running Query Nest itself; if you want to run browser checks in a dev environment, install `playwright` and run your own checks against `http://127.0.0.1:5000`.
 
 ---
 
-## Known Limitations
-- **Scanned PDFs**: PDFs containing only scanned images without an embedded text layer cannot be extracted and are explicitly flagged on upload rather than silently indexed.
-- **Closed-Corpus Scope**: Claim verification, contradiction detection, and research gaps evaluate only the uploaded collection—never external web facts or field-wide novelty.
-- **API Dependency for Reasoning**: Local vector + BM25 + CrossEncoder retrieval works offline, while LLM synthesis requires a valid `GEMINI_API_KEY` (and degrades gracefully with clear error messages if missing or rate-limited).
-- **Corpus Size**: Contradiction Lab, Knowledge Graph, and Intelligence modules sample representative chunks per document to stay within prompt token budgets on large multi-paper uploads.
+## Security
+
+- **Credential Isolation**: `.env` and `.env.local` are excluded in `.gitignore`. Never commit keys to Git.
+- **Masked Settings API**: `/api/settings` exposes only `"••••••XXXX"` (`api_key_masked`), never the raw `GEMINI_API_KEY`.
+- **Flask Session Secret**: Loaded from `FLASK_SECRET_KEY` env var or auto-generated cleanly into gitignored `storage/.flask_secret_key`.
+- **Upload Validation**: Enforces `ALLOWED_EXTENSIONS` (`.pdf`, `.docx`, `.xlsx`, `.xls`, `.txt`), `werkzeug.utils.secure_filename`, 0-byte rejection, and HTTP `413` enforcement via `MAX_CONTENT_LENGTH` (`MAX_UPLOAD_MB`).
+- **XSS Protection**: Markdown output parsed by `marked` passes through `DOMPurify.sanitize(...)` in `frontend/static/js/app.js`, and user inputs/metadata are escaped with `escapeHtml(...)`.
+- **Local Deployment Scope**: Designed as a single-researcher local investigation platform; it does not include multi-user authentication or role-based access control.
+
+---
+
+## Troubleshooting
+
+<details>
+<summary>Expand Troubleshooting Guide (Virtual Environments, Dependencies, Ports, API Errors, Persistence)</summary>
+
+| Problem | Likely Cause & Solution |
+| :--- | :--- |
+| **PowerShell blocks `Activate.ps1`** | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or activate via `venv\Scripts\activate.bat` in CMD. |
+| **`pip install` fails or builds slowly** | Confirm Python **3.10+** (`python --version`) and upgrade pip (`python -m pip install --upgrade pip`) before `pip install -r requirements.txt`. |
+| **Port `5000` already in use** | Set `PORT=5001` in `.env.local` or stop the conflicting process occupying port `5000`. |
+| **`503 LLMUnavailableError` / `API key missing`** | Ensure `GEMINI_API_KEY` is set in `.env.local` without quotes/whitespace and restart `python app.py`. |
+| **`429 LLMRateLimitError` (Quota reached)** | Wait briefly for free-tier quota reset, reduce repeated `Force Refresh` clicks, or switch active model in **Settings**. |
+| **Slow first upload or first query (~20–30s)** | On cold start, `torch` and `sentence-transformers` load weights (`all-MiniLM-L6-v2` and `ms-marco-MiniLM-L-6-v2`) locally. Subsequent warm queries run much faster. |
+| **First run fails offline** | Keep internet enabled on first startup so HuggingFace downloads local embedding & reranker weights once; afterwards `local_files_only=True` loads them offline. |
+| **Unsupported format / `.xls` errors** | Ensure extension is `.pdf`, `.docx`, `.xlsx`, `.xls`, or `.txt`. Binary `.xls` files require `xlrd>=2.0.1` (`pip install xlrd`). |
+| **Scanned PDF upload rejected** | Image-only PDFs lack an embedded text layer; run OCR externally (e.g., Adobe Acrobat / OCRmyPDF) before uploading. |
+| **Empty retrieval results** | Clear restrictive document checkboxes under **Corpus Scope** (click **All**) or rephrase overly narrow queries. |
+| **ChromaDB persistence or corrupted index** | Avoid modifying `storage/` while `python app.py` runs. If needed for a fresh reset, stop Flask and remove `storage/chroma/` + `storage/database/`. |
+| **Unexpected Gemini model displayed in sidebar** | Workspace **Settings** persisted in SQLite overrides `.env.local`. Change **Active Gemini Model** in **Settings** and click **Save Preferences**. |
+| **Frontend icons/Markdown fail to style cleanly** | Landing and workspace load Google Fonts and CDN scripts (`marked`, `dompurify`, `cytoscape`) in the browser; ensure internet access isn't blocking `cdn.jsdelivr.net`. |
+
+</details>
+
+---
+
+## Performance and Limitations
+
+- **Cold-Start Model Loading**: Initial lazy import of `torch`, `SentenceTransformer`, and `CrossEncoder` takes ~20–32 seconds on a fresh Python process; subsequent warm queries execute rapidly.
+- **No Built-In OCR**: PDFs containing only scanned images without an embedded text layer cannot be indexed and are rejected with an explicit message.
+- **Closed-Corpus Boundaries**: Claim Verification, Contradiction Lab, and Research Gap Explorer evaluate only documents uploaded into your local collection—never external web facts or field-wide literature novelty.
+- **Prompt Context Sampling**: Contradiction Lab (`max_total=24`), Knowledge Graph, and Research Intelligence (`max_per_doc=4`) sample distributed chunks per document to stay within LLM token limits on multi-paper collections.
+- **Single-User Local Storage**: Local SQLite + ChromaDB storage assumes a single local workstation instance rather than multi-tenant cloud concurrency.
+
+---
+
+## Roadmap
+
+### Implemented
+- [x] Modular Flask blueprint architecture & SQLite persistence (`query_nest.db`)
+- [x] Persistent ChromaDB dense vectors (`all-MiniLM-L6-v2`) + BM25Okapi + RRF fusion + CrossEncoder reranking
+- [x] Multi-format ingestion (`.pdf`, `.docx`, multi-sheet `.xlsx`/`.xls`, `.txt`) + SHA-256 deduplication + full deletion cleanup
+- [x] Multi-turn Research Chat (`Direct Answer`, `Deep Research`, `Critical Review`) with follow-up contextualization and deterministic `[C1]` Evidence Inspector
+- [x] Closed-corpus Claim Verification Engine (4 verdicts) & Contradiction Lab
+- [x] Grounded Knowledge Graph Explorer (NetworkX clusters + Cross-Document links + Cytoscape.js + NLP fallback)
+- [x] Research Gap Explorer, Methodology Comparison, Research Timeline, Settings UI, and 16-test pytest suite
+
+### Potential Future Improvements
+- [ ] Optional OCR pipeline (e.g., Tesseract / PyMuPDF) for scanned image-only PDFs
+- [ ] Streaming Server-Sent Events (SSE) token responses in Research Chat
+- [ ] Pluggable multi-provider LLM adapters (Ollama local models, OpenAI, Anthropic)
+- [ ] Exportable Markdown/JSON/PDF investigation reports with preserved citations
+- [ ] Multi-user workspace authentication for shared deployments
+
+---
+
+## Contributing
+
+1. Fork the repository on GitHub.
+2. Create a feature branch:
+   ```bash
+   git checkout -b feat/your-feature-name
+   ```
+3. Set up your local virtual environment (`pip install -r requirements.txt`) and `.env.local` (do not commit secrets or `storage/`).
+4. Make your changes and run verification checks:
+   ```bash
+   python -m compileall -q app.py config.py backend evaluation tests
+   python -m pytest -v
+   ```
+5. Commit cleanly and open a Pull Request describing your changes and test results.
+
+---
+
+## License and Acknowledgements
+
+### License
+**No `LICENSE` file is currently specified in this repository.** All rights remain with the repository author until an open-source license file is explicitly added.
+
+### Acknowledgements
+Query Nest is built on open-source libraries and APIs including **Flask**, **LlamaIndex**, **ChromaDB**, **Google GenAI (`google-genai`)**, **Sentence-Transformers**, **Rank-BM25**, **NetworkX**, **Cytoscape.js**, **Marked**, **DOMPurify**, **PyPDF**, **python-docx**, and **pandas**.
