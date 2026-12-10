@@ -5,4 +5,17 @@
 # Python and temp
 venv/
 __pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Runtime storage (uploads, ChromaDB, SQLite DB, secret key)
 uploads/
+storage/
+*.db
+*.sqlite
+*.sqlite3
+tempCodeRunnerFile.py

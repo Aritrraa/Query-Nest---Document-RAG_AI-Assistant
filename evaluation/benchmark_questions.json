@@ -1,0 +1,156 @@
+{
+  "retrieval_and_qa_cases": [
+    {
+      "id": "q01",
+      "question": "By how much does Hybrid RRF improve Recall@5 over dense-only retrieval and BM25-only retrieval?",
+      "expected_filename": "01_hybrid_retrieval_study_2023.txt",
+      "expected_keywords": ["14.2%", "18.6%"]
+    },
+    {
+      "id": "q02",
+      "question": "Which bi-encoder model was evaluated in the 2023 Northbridge study and how many vector dimensions did it use?",
+      "expected_filename": "01_hybrid_retrieval_study_2023.txt",
+      "expected_keywords": ["all-MiniLM-L6-v2", "384"]
+    },
+    {
+      "id": "q03",
+      "question": "What Recall@5 did dense-only retrieval achieve on general queries versus biomedical acronym queries?",
+      "expected_filename": "01_hybrid_retrieval_study_2023.txt",
+      "expected_keywords": ["0.712", "0.584"]
+    },
+    {
+      "id": "q04",
+      "question": "What Recall@5 did BM25 achieve on exact-identifier queries in the 2023 study?",
+      "expected_filename": "01_hybrid_retrieval_study_2023.txt",
+      "expected_keywords": ["0.790", "0.675"]
+    },
+    {
+      "id": "q05",
+      "question": "What smoothing constant k was used for Reciprocal Rank Fusion and what latency overhead did it add?",
+      "expected_filename": "01_hybrid_retrieval_study_2023.txt",
+      "expected_keywords": ["k=60", "8 ms"]
+    },
+    {
+      "id": "q06",
+      "question": "What limitations did Elena Vance and Marcus Chen report regarding document length and vocabulary?",
+      "expected_filename": "01_hybrid_retrieval_study_2023.txt",
+      "expected_keywords": ["600 words", "chemical formulas"]
+    },
+    {
+      "id": "q07",
+      "question": "What happens to factoid precision when chunk size is increased to 1500 tokens?",
+      "expected_filename": "02_chunking_granularity_2024.txt",
+      "expected_keywords": ["9.8%", "dilution"]
+    },
+    {
+      "id": "q08",
+      "question": "Which three chunk size configurations and overlaps did Priya Nair and David Okafor test?",
+      "expected_filename": "02_chunking_granularity_2024.txt",
+      "expected_keywords": ["256", "750", "1500"]
+    },
+    {
+      "id": "q09",
+      "question": "What Recall@5 scores did Small (256), Medium (750), and Large (1500) chunks achieve on factoid verification?",
+      "expected_filename": "02_chunking_granularity_2024.txt",
+      "expected_keywords": ["0.881", "0.849", "0.783"]
+    },
+    {
+      "id": "q10",
+      "question": "What drawback did small 256-token chunks exhibit on proofs and tabular data?",
+      "expected_filename": "02_chunking_granularity_2024.txt",
+      "expected_keywords": ["fragmented", "table headers"]
+    },
+    {
+      "id": "q11",
+      "question": "Which benchmarks and how many queries were annotated in the 2024 Meridian Institute chunking study?",
+      "expected_filename": "02_chunking_granularity_2024.txt",
+      "expected_keywords": ["HotpotQA", "SciFact", "300 queries"]
+    },
+    {
+      "id": "q12",
+      "question": "How much CPU latency does cross-encoder reranking add per query, and which reranker model was tested?",
+      "expected_filename": "03_long_context_vs_rag_2025.txt",
+      "expected_keywords": ["45", "110", "ms-marco-MiniLM-L-6-v2"]
+    },
+    {
+      "id": "q13",
+      "question": "Why do 1000-token chunks outperform 256-token chunks in the 2025 Cascade Applied AI Group report?",
+      "expected_filename": "03_long_context_vs_rag_2025.txt",
+      "expected_keywords": ["+7.4%", "dilution"]
+    },
+    {
+      "id": "q14",
+      "question": "At what token count did full-context stuffing suffer from lost-in-the-middle recall degradation and what was its latency multiplier?",
+      "expected_filename": "03_long_context_vs_rag_2025.txt",
+      "expected_keywords": ["35,000", "4.2x"]
+    },
+    {
+      "id": "q15",
+      "question": "How much did Cross-Encoder reranking improve MRR@10 according to Hannah Sterling and Liam Brooks?",
+      "expected_filename": "03_long_context_vs_rag_2025.txt",
+      "expected_keywords": ["0.741", "0.836"]
+    },
+    {
+      "id": "q16",
+      "question": "What happens to cross-encoder reranking latency as candidate pool size grows from 12 to 50?",
+      "expected_filename": "03_long_context_vs_rag_2025.txt",
+      "expected_keywords": ["scales linearly", "12 vs 50"]
+    },
+    {
+      "id": "q17",
+      "question": "What are the Recall@5, MRR@10, and average latency values for Hybrid RRF + CrossEncoder Reranker in the Excel benchmark?",
+      "expected_filename": "04_rag_benchmark_summary.xlsx",
+      "expected_keywords": ["0.902", "0.836", "98"]
+    },
+    {
+      "id": "q18",
+      "question": "What are the Recall@5 and average latency for BM25 Lexical Only in the Retrieval_Benchmarks sheet?",
+      "expected_filename": "04_rag_benchmark_summary.xlsx",
+      "expected_keywords": ["0.675", "0.592"]
+    },
+    {
+      "id": "q19",
+      "question": "What mitigation is recommended for the First-Sheet-Only Excel Parsing failure mode?",
+      "expected_filename": "04_rag_benchmark_summary.xlsx",
+      "expected_keywords": ["sheet_name", "Iterate across all workbook sheets"]
+    },
+    {
+      "id": "q20",
+      "question": "How should Hallucinated Citations and Scanned Image PDFs be mitigated according to the Failure_Modes sheet?",
+      "expected_filename": "04_rag_benchmark_summary.xlsx",
+      "expected_keywords": ["SQLite chunk IDs", "Detect empty extracted text"]
+    }
+  ],
+  "claim_verification_cases": [
+    {
+      "id": "c1",
+      "claim": "Hybrid RRF combining dense embeddings and BM25 improves Recall@5 over dense-only retrieval in the 2023 Northbridge study.",
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "id": "c2",
+      "claim": "Cross-encoder reranking introduces zero latency overhead in RAG pipelines.",
+      "expected_verdict": "CONTRADICTED"
+    },
+    {
+      "id": "c3",
+      "claim": "Small 256-token chunks always outperform 1000-token chunks across every RAG synthesis setup.",
+      "expected_verdict": "CONTRADICTED"
+    },
+    {
+      "id": "c4",
+      "claim": "Dense embeddings alone outperform BM25 across all query types, including exact biomedical acronyms.",
+      "expected_verdict": "CONTRADICTED"
+    },
+    {
+      "id": "c5",
+      "claim": "Larger chunk sizes consistently improve factoid precision without trade-offs, though pairing 1000-token chunks with a cross-encoder reranker helps synthesis completeness.",
+      "expected_verdict": "PARTIALLY SUPPORTED"
+    },
+    {
+      "id": "c6",
+      "claim": "NVIDIA H100 GPUs reduce cross-encoder reranking latency to under 3 milliseconds per query in production clusters.",
+      "expected_verdict": "INSUFFICIENT EVIDENCE"
+    }
+  ]
+}

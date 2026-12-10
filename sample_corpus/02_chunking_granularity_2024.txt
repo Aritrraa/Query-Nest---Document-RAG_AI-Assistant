@@ -1,0 +1,16 @@
+Title: Impact of Chunk Granularity on Retrieval Precision and Factoid Grounding in RAG
+Authors: Priya Nair, David K. Okafor
+Published: 2024-03-22
+Organization: Meridian Institute of Language Systems
+
+# Abstract
+Chunking strategy strongly governs Retrieval-Augmented Generation (RAG) accuracy. We investigate fixed-size sentence-aware chunks of 256, 750, and 1500 tokens with 15% overlap on HotpotQA and SciFact benchmarks using Gemini and LlamaIndex pipelines. We find that smaller chunks (256 to 512 tokens) maximize factoid Recall@5 and reduce irrelevant context noise. Specifically, expanding chunks to 1500 tokens reduces factoid precision by 9.8% due to embedding dilution across multiple unrelated subtopics inside a single vector.
+
+# Methodology
+Documents were parsed at page level using PyPDF and split with LlamaIndex SentenceSplitter across three configurations: Small (256 tokens, 40 overlap), Medium (750 tokens, 120 overlap), and Large (1500 tokens, 200 overlap). We used dense cosine retrieval paired with BM25 hybrid search and evaluated citation precision, Recall@5, and faithfulness via human annotation over 300 queries.
+
+# Results and Trade-Offs
+Small chunks (256 tokens) yielded 0.881 Recall@5 on single-fact verification tasks compared to 0.783 for Large chunks (1500 tokens). Medium chunks (750 tokens) balanced context continuity and retrieval sharpness at 0.849 Recall@5. However, small 256-token chunks occasionally fragmented multi-paragraph experimental derivations and lost table headers when tabular data spanned multiple blocks.
+
+# Limitations and Gaps
+We did not incorporate a second-stage Cross-Encoder reranker to counteract embedding dilution in larger chunks, nor did we benchmark Excel multi-sheet workbooks or cross-document contradiction detection.

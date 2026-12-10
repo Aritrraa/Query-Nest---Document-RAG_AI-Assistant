@@ -1,0 +1,18 @@
+Title: Hybrid Sparse-Dense Retrieval for Scientific and Technical Evidence Synthesis
+Authors: Elena Vance, Marcus Chen
+Published: 2023-06-15
+Organization: Northbridge AI Research Lab
+
+# Abstract
+Dense bi-encoder retrieval models such as sentence-transformers/all-MiniLM-L6-v2 capture semantic paraphrases effectively but struggle with exact technical identifiers, acronyms, and rare domain terminology. Conversely, lexical BM25 excels on exact keyword matches yet misses conceptual synonyms. In this 2023 empirical study, we evaluate BM25, Dense Bi-Encoder retrieval, and Reciprocal Rank Fusion (RRF) across 1,200 technical queries from MS MARCO and BioASQ-subset corpora. Hybrid RRF improves Recall@5 by 14.2% over dense-only retrieval and by 18.6% over BM25-only retrieval.
+
+# Methodology and Experimental Setup
+We indexed 4,800 scientific abstracts and technical reports using a fixed 512-token SentenceSplitter with 64-token overlap. Dense vectors (384 dimensions) were stored in ChromaDB using cosine similarity, while lexical retrieval used BM25Okapi over lowercased alphanumeric tokens. Ranks were merged using Reciprocal Rank Fusion with smoothing constant k=60. Evaluation metrics included Recall@5, Mean Reciprocal Rank (MRR@10), and per-query retrieval latency on a single CPU node.
+
+# Key Findings
+1. Dense-only retrieval achieved Recall@5 of 0.712 on general queries but dropped to 0.584 on biomedical acronym queries (e.g., CRISPR-Cas9, BRCA1, or SQL error codes).
+2. BM25 achieved Recall@5 of 0.675 overall and 0.790 on exact-identifier queries, showing strong complementarity with dense embeddings.
+3. Hybrid RRF achieved Recall@5 of 0.854 and MRR@10 of 0.741 without requiring supervised fusion training, adding less than 8 ms overhead over dense search alone.
+
+# Limitations
+Our experiments were restricted to English abstracts under 600 words per document and did not evaluate multi-hop synthesis across long 30-page PDF reports or cross-encoder reranking stages. Additionally, zero-shot dense embeddings remain vulnerable to out-of-vocabulary chemical formulas.

@@ -1,195 +1,171 @@
-# 📄 QueryNest – Document AI Assistant
+# Query Nest — AI-Powered Evidence Intelligence & Research Platform
 
-QueryNest is a **Flask-based web application** that allows users to upload documents (PDF, Word, Excel) and interact with them using **AI-powered Question Answering (QA)**.  
-The system leverages the **Gemini LLM** and **Gemini Vector Embeddings (via LlamaIndex)** to extract **context-aware, semantic answers** directly from uploaded files.
+> **From scattered documents to connected, verifiable knowledge.**
 
----
-
-## ✨ Features
-
-- 📂 **Document Upload**: Upload PDF, Word (.docx), and Excel (.xlsx) files.  
-- 🤖 **LLM-Powered QA**: Uses **Gemini API (1.5 Flash model)** for intelligent, context-driven answers.  
-- 🔍 **Semantic Search**: Employs **Gemini Embeddings (`text-embedding-004`) + LlamaIndex** for efficient, lightweight document indexing & retrieval.  
-- 💬 **Chat History**: Supports multi-turn interaction with a scrollable chat UI.
-- ✍️ **Markdown Rendering**: Rich text formatting for AI responses (bolding, lists, code blocks, etc.).
-- 🌐 **Interactive UI**: Drag-and-drop upload interface with a smooth user experience.  
-- 📱 **Responsive Design**: Works seamlessly across desktop and mobile devices.  
-- 📑 **Multi-format Support**: Process text-rich files across multiple formats in one unified system.  
+Query Nest is a local-first, full-stack **Evidence Intelligence & Research Investigation Platform** built with **Flask**, **LlamaIndex**, **ChromaDB**, **BM25**, **SQLite**, **NetworkX + Cytoscape.js**, and **Google Gemini (`google-genai`)**. Rather than acting as a generic single-PDF chatbot, Query Nest turns multi-document research collections into a verifiable investigation workspace with traceable citations, closed-corpus claim verification, cross-document contradiction analysis, knowledge graph exploration, and research intelligence.
 
 ---
 
-## 🧠 How the RAG Pipeline Works
+## Core Capabilities
 
-QueryNest is built on a modern **Retrieval-Augmented Generation (RAG)** architecture using **LlamaIndex**. Here is the step-by-step breakdown of how it processes your documents:
+### 1. Research Chat (Multi-Turn & Mode-Aware)
+- **Three Response Modes**:
+  - **Direct Answer**: Concise answers anchored to retrieved source chunks.
+  - **Deep Research**: Thorough multi-document synthesis comparing methodologies, metrics, and nuances.
+  - **Critical Review**: Analyzes assumptions, experimental constraints, and evidence strength.
+- **Epistemic Transparency**: Every response separates:
+  - *Supported by Documents*
+  - *Reasonable Interpretations*
+  - *Not Established / Gaps*
+- **Traceable Citations**: Inline `[C1]`, `[C2]` citation chips map deterministically to exact SQLite chunk IDs, source filenames, page/sheet locations, and retrieval scores in the **Evidence Inspector** panel. Invalid/fabricated citation markers are automatically stripped.
+- **Conversation Memory**: Follow-up queries are contextualized against recent conversation turns before hybrid retrieval runs.
 
-1. **Document Ingestion & Text Extraction**: When a user uploads a document, the backend parses the raw text based on the file type (`PyPDF` for PDFs, `python-docx` for Word, and `pandas` for Excel). All text is combined into a unified format.
-2. **Chunking / Node Creation**: The extracted text is not fed directly into the LLM (which would overwhelm the token limit). Instead, **LlamaIndex** splits the text into smaller, overlapping chunks (nodes). By default, this ensures semantic concepts aren't cut in half.
-3. **Embedding Generation**: Each text chunk is converted into a high-dimensional vector using the **Gemini Embedding API (`models/text-embedding-004`)**. This makes the application incredibly lightweight since it offloads the mathematical computation to Google's servers!
-4. **Vector Storage**: These vectors are indexed and stored in a **VectorStoreIndex**, enabling mathematical similarity comparisons.
-5. **Retrieval & Querying**: When you ask a question, your query is also embedded into a vector. The system performs a **semantic search** against the document vectors to find the `top-k` (Top 5) most relevant chunks of text.
-6. **LLM Synthesis**: The Top 5 text chunks are injected into the context window of the **Gemini 1.5 Flash** model alongside your original question. Gemini synthesizes these precise snippets to formulate an accurate, hallucination-free response!
+### 2. Claim Verification Engine (Closed-Corpus)
+- Evaluates user claims strictly against uploaded documents using dual-angle retrieval (supporting + counter-evidence/caveat queries).
+- Classifies verdicts into `SUPPORTED`, `PARTIALLY SUPPORTED`, `CONTRADICTED`, or `INSUFFICIENT EVIDENCE` with confidence explanations and clickable supporting/contradicting passages.
+
+### 3. Contradiction Lab
+- Scans across multiple documents to surface diverging claims, conflicting metrics, or differing methodological conclusions.
+- Distinguishes **Genuine Conflicts** from **Contextual / Methodological Differences** and **Potential Contradictions** caused by different datasets or experimental setups.
+
+### 4. Knowledge Graph Explorer
+- Extracts typed entities (`Algorithm`, `Method`, `Dataset`, `Technology`, `Concept`, `Researcher`, `Organization`, `Finding`, `Event`) and directed relationships (`USES`, `INTRODUCES`, `EVALUATES`, `COMPARES_WITH`, `IMPROVES`, `DEPENDS_ON`, `APPLIES_TO`, `ASSOCIATED_WITH`, `CONTRADICTS`, `EXTENDS`) grounded in source chunks.
+- Constructs a **NetworkX** directed graph with automatic community cluster discovery and cross-document shared-entity tracking, rendered in an interactive **Cytoscape.js** explorer with entity-type filtering, cluster inspection, neighborhood expansion, direct vs. inferred edge styling, and click-to-inspect evidence. Includes an automatic deterministic NLP fallback if the LLM is unavailable.
+
+### 5. Research Intelligence
+- **Research Gap Explorer**: Surfaces repeated limitations, high-attention topics, frequent methods, limited coverage areas, underexplored combinations, and grounded future questions (explicitly scoped to the uploaded collection).
+- **Methodology Comparison**: Structured comparison matrix across documents (Objective, Methodology, Models/Algorithms, Dataset, Metrics, Findings, Limitations).
+- **Research Timeline**: Chronological ordering using extracted metadata/text dates only—missing dates are marked `Undated` and never invented.
+
+### 6. Document Processing & Library
+- Supports **PDF** (page-level provenance + scanned-PDF detection), **DOCX** (heading-aware sections + tables), **XLSX/XLS** (all sheets preserved with `sheet_name` metadata), and **TXT**.
+- SHA-256 duplicate detection, persistent **SQLite** metadata/chunks/history, and persistent **ChromaDB** vector storage.
+- Deleting any document cleans up its physical upload, SQLite chunks/metadata, ChromaDB vectors, and cached corpus analyses.
 
 ---
 
-## 🛠️ Tech Stack
+## Architecture Overview
 
-### Backend
-- Flask (Python)  
-- LlamaIndex for semantic document indexing  
-- Gemini Embedding API for vector search  
-
-### Frontend
-- HTML, JavaScript, Custom Vanilla CSS  
-
-### Document Processing
-- PyPDF → PDF Parsing  
-- python-docx → Word documents  
-- pandas + openpyxl → Excel files  
-
-### AI / ML
-- Gemini API (1.5 Flash)  
+```text
+Document Upload (PDF / DOCX / XLSX / XLS / TXT)
+  └─▶ Validation & SHA-256 Duplicate Check
+        └─▶ Page / Sheet / Section Extraction + Metadata Enrichment
+              └─▶ SentenceSplitter Chunking (LlamaIndex)
+                    ├─▶ SQLite Persistence (documents, chunks, conversations, verifications, analyses)
+                    └─▶ ChromaDB Vector Indexing (all-MiniLM-L6-v2 or Gemini embeddings)
+                          │
+User Query / Claim ───────┴─▶ Hybrid Retriever (Chroma Cosine + BM25Okapi + RRF Fusion)
+                                └─▶ Deduplication & Local Cross-Encoder Reranking
+                                      └─▶ Grounded Synthesis (Google GenAI Gemini 3.5 Flash Lite)
+                                            └─▶ Strict Citation Validation & Evidence Inspector
+```
 
 ---
 
-## 🚀 Setup Instructions
+## Project Structure
+
+```text
+query-nest/
+├── app.py                     # Flask application factory & entrypoint
+├── config.py                  # Environment, storage paths, and retrieval settings
+├── requirements.txt           # Python dependencies
+├── .env.example               # Environment variable template
+├── pytest.ini                 # Pytest configuration
+├── backend/
+│   ├── analysis/              # ClaimVerifier, ContradictionLab, ResearchIntelligenceService
+│   ├── database/              # SQLite DatabaseManager & schema
+│   ├── evidence/              # EvidenceEngine & citation validator
+│   ├── graph/                 # KnowledgeGraphBuilder (LLM + NLP fallback + NetworkX)
+│   ├── ingestion/             # Multi-format extractors & metadata-preserving chunker
+│   ├── retrieval/             # HybridRetriever (ChromaDB + BM25 + RRF + CrossEncoder)
+│   ├── routes/                # Flask web & REST API blueprints (/api/*)
+│   └── services/              # Google GenAI LLMService, EmbeddingService, IngestionService
+├── frontend/
+│   ├── templates/
+│   │   ├── landing.html       # Editorial landing page (/)
+│   │   └── index.html         # Multi-module research workspace (/workspace)
+│   └── static/
+│       ├── css/               # tokens.css, landing.css, styles.css (dark/light themes)
+│       └── js/app.js          # Safe DOMPurify + Marked + Cytoscape workspace controller
+├── sample_corpus/             # 4 curated sample research files (3 papers + multi-sheet XLSX)
+├── tests/                     # Automated pytest suite
+├── evaluation/                # Benchmark dataset & real execution evaluation runner
+└── storage/                   # Local runtime uploads, ChromaDB, and SQLite DB (gitignored)
+```
+
+---
+
+## Setup & Installation
 
 ### Prerequisites
-- Python **3.9+**  
-- Gemini API Key  
+- Python **3.10+** (verified on Python 3.12.7)
+- A Google **Gemini API Key** from [Google AI Studio](https://aistudio.google.com/)
 
-### Installation
-
-Clone the repository:
-```bash
-git clone https://github.com/Aritrraa/Query-Nest---Document-RAG_AI-Assistant.git
-cd Query-Nest---Document-RAG_AI-Assistant
-```
-
-Create a virtual environment and activate it:
+### 1. Create & Activate Virtual Environment
 ```bash
 python -m venv venv
-source venv/bin/activate    # On Windows: venv\Scripts\activate
+# Windows:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
 ```
 
-Install dependencies:
+### 2. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env.local` file in the root folder with your API key:
+### 3. Configure Environment Variables
+Copy `.env.example` to `.env.local` and set your key:
+```bash
+# Windows:
+copy .env.example .env.local
+# macOS/Linux:
+cp .env.example .env.local
+```
+Then edit `.env.local`:
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
+GEMINI_EMBED_MODEL=gemini-embedding-001
+EMBEDDING_PROVIDER=local
+USE_RERANKER=true
+PORT=5000
+MAX_UPLOAD_MB=100
+FLASK_SECRET_KEY=replace-with-a-long-random-string
 ```
+- `EMBEDDING_PROVIDER=local` uses `sentence-transformers/all-MiniLM-L6-v2` locally for fast, zero-rate-limit indexing; set `EMBEDDING_PROVIDER=gemini` to use `gemini-embedding-001`.
+- `USE_RERANKER=true` enables `cross-encoder/ms-marco-MiniLM-L-6-v2` reranking with automatic RRF fallback if unavailable.
+- Preferences updated in workspace **Settings** (`llm_model`, `use_reranker`, `default_chat_mode`, researcher profile) persist in SQLite `workspace_settings` and override environment defaults at startup.
 
-Run the app:
+### 4. Run the Application
 ```bash
 python app.py
 ```
-
-Open in browser:
-```
-http://127.0.0.1:5000
-```
-
----
-
-## 🪴 Usage
-
-### Upload a Document  
-- Drag & drop or click to upload **PDF, Word, or Excel** files.  
-- The file is processed and indexed for semantic search.  
-
-### Ask Questions  
-- Enter a query in the input box.  
-- QueryNest finds the most relevant context and generates an answer using the **Gemini LLM**.  
-
-### Generate Summaries  
-- QueryNest can also create summaries of uploaded documents for quick insights.  
+1. Open `http://127.0.0.1:5000/` for the **Editorial Landing Page**.
+2. Click **Open Research Workspace** (or visit `http://127.0.0.1:5000/workspace`) to launch the workspace.
+3. Click **Load Sample Corpus** in the left sidebar (`Corpus Scope`) or inside **Document Library** to index the pre-built 4-document research collection immediately, or drag and drop your own PDF/DOCX/XLSX/XLS/TXT files.
+4. Explore **Overview**, **Research Chat**, **Claim Verification**, **Contradiction Lab**, **Knowledge Graph**, **Research Intelligence**, **Methodology Comparison**, **Research Timeline**, and **Settings**.
 
 ---
 
-## 📂 Project Structure
+## Testing & Evaluation
 
-```graphql
-Query-Nest---Document-RAG_AI-Assistant/
-│── app.py              # Main Flask app
-│── templates/
-│   └── index.html      # Frontend HTML template
-│── uploads/            # Stores uploaded documents
-│── requirements.txt    # Python dependencies
-└── .env.local          # API key config
+### Run Automated Tests
+```bash
+python -m pytest -v
 ```
 
----
-
-## 📋 Requirements
-
-Main dependencies:
-- flask  
-- werkzeug  
-- python-dotenv  
-- llama-index  
-- llama-index-llms-gemini
-- llama-index-embeddings-gemini
-- pypdf  
-- python-docx  
-- pandas, openpyxl  
-
-*(See requirements.txt for the full list)*
+### Run Retrieval & End-to-End Evaluation Benchmark
+```bash
+python evaluation/run_eval.py
+```
+Results are saved to `evaluation/evaluation_results.json` and displayed inside **Overview** and **Document Library → Retrieval & Evaluation Metrics**.
 
 ---
 
-## 🖼️ Screenshots / Project Images
-
-### 1️⃣ Project Overview  
-![Project Overview](project_overview1.png)
-![Project Overview](project_overview2.png)
-![Project Overview](project_overview3.png)
-
-### 2️⃣ Document Upload  
-![Upload Document](upload.png)
-
-### 3️⃣ Processing & Indexing  
-![Processing Document](processing.png)
-
-### 4️⃣ Ask Questions (QA Interface)  
-![QA Demo](query.png)
-
-### 5️⃣ Document Summary Generation  
-![Summary Output](summary.png)
-
----
-
-## ⚡ Limitations
-
-- Free hosting plans (e.g., Netlify/Render) have **512MB RAM limit** → large LLMs may fail.  
-- Processing **large documents** takes longer to embed & query.  
-- Answer quality depends on **document clarity + LLM capability**.  
-
----
-
-## 🔮 Future Improvements
-
-- Support for multiple LLMs (OpenAI GPT, Groq, etc.).  
-- Implement **user authentication & document history**.  
-- Optimize for **larger documents & faster indexing**.  
-
----
-
-
-## 🙏 Acknowledgements
-
-- Google Gemini API  
-- LlamaIndex  
-
----
-
----
-
-## 👨💻 Author
-
-**Aritra Das**  
-🚀 Developer of QueryNest · Document AI Assistant  
-
-- 🌐 [GitHub](https://github.com/Aritrraa)  
-- 💼 [LinkedIn](https://www.linkedin.com/in/aritra-das-6b5b89231/)  
+## Known Limitations
+- **Scanned PDFs**: PDFs containing only scanned images without an embedded text layer cannot be extracted and are explicitly flagged on upload rather than silently indexed.
+- **Closed-Corpus Scope**: Claim verification, contradiction detection, and research gaps evaluate only the uploaded collection—never external web facts or field-wide novelty.
+- **API Dependency for Reasoning**: Local vector + BM25 + CrossEncoder retrieval works offline, while LLM synthesis requires a valid `GEMINI_API_KEY` (and degrades gracefully with clear error messages if missing or rate-limited).
+- **Corpus Size**: Contradiction Lab, Knowledge Graph, and Intelligence modules sample representative chunks per document to stay within prompt token budgets on large multi-paper uploads.

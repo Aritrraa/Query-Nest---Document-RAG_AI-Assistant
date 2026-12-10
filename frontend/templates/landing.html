@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Query Nest — Research with Evidence</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090909'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='16' fill='%23a78bfa'%3EQN%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body class="landing-body">
+    <div class="landing-wrap">
+        <header class="editorial-nav">
+            <div class="editorial-nav-group">
+                <a href="/" class="editorial-brand">Query Nest</a>
+                <nav class="editorial-nav-group hide-mobile" aria-label="Landing sections">
+                    <a href="#problem" class="editorial-link">Problem</a>
+                    <a href="#capabilities" class="editorial-link">Capabilities</a>
+                    <a href="#pipeline" class="editorial-link">Architecture</a>
+                    <a href="/workspace#library" class="editorial-link">Corpus</a>
+                </nav>
+            </div>
+            <div class="editorial-nav-group">
+                <a href="/workspace#verify" class="editorial-link hide-mobile">Verification</a>
+                <a href="/workspace" class="editorial-cta-link">Open Workspace &rarr;</a>
+            </div>
+        </header>
+
+        <section class="hero-section">
+            <div class="hero-top-row">
+                <div>
+                    <div class="hero-meta-kicker">Evidence Intelligence &amp; Research Platform</div>
+                </div>
+                <div class="hero-aside">
+                    <p>
+                        An intelligent research workspace that connects documents, verifies claims, reveals contradictions and transforms fragmented information into traceable knowledge.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="/workspace" class="btn-editorial-primary">Enter Research Workspace &rarr;</a>
+                        <a href="#capabilities" class="btn-editorial-ghost">Explore Modules</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-headline-block">
+                <h1>
+                    <span class="hero-line-italic">Research with</span>
+                    <span class="hero-line-bold">evidence<span class="accent-period">.</span></span>
+                </h1>
+                <div class="hero-subline">
+                    <span class="hero-subline-phrase">Not assumptions. From scattered documents to connected, verifiable knowledge.</span>
+                    <div class="hero-live-metrics" id="landingLiveStats">
+                        <span>Loading local index...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="editorial-section" id="problem">
+            <div class="section-grid-2">
+                <div class="section-index">01 / The Research Problem</div>
+                <div>
+                    <h2 class="section-heading">Why generic document chat falls short of <em>rigorous inquiry.</em></h2>
+                    <p class="editorial-prose">
+                        Standard PDF chatbots dump paragraphs into a prompt and hope the model remembers the right sentence. They lose page provenance, skip secondary Excel sheets, invent citations when challenged, and cannot distinguish direct textual proof from speculation.
+                    </p>
+                    <div class="contrast-columns">
+                        <div class="contrast-cell">
+                            <h3>Typical Prompt Stuffing</h3>
+                            <ul class="contrast-list">
+                                <li>&mdash; Concatenates files without page or sheet metadata</li>
+                                <li>&mdash; Suffers lost-in-the-middle recall degradation</li>
+                                <li>&mdash; Allows ungrounded or fabricated citations</li>
+                                <li>&mdash; Provides no mechanism for claim testing or conflict detection</li>
+                            </ul>
+                        </div>
+                        <div class="contrast-cell highlighted">
+                            <h3>Query Nest Evidence Engine</h3>
+                            <ul class="contrast-list">
+                                <li>&mdash; Preserves document, page, sheet, and chunk provenance in SQLite</li>
+                                <li>&mdash; Combines ChromaDB cosine search, BM25, RRF fusion, and Cross-Encoder reranking</li>
+                                <li>&mdash; Strips invalid citations and binds every <code>[Cx]</code> marker to verbatim source text</li>
+                                <li>&mdash; Powers claim verification, contradiction discovery, and knowledge graphs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="editorial-section">
+            <div class="section-grid-2">
+                <div class="section-index">02 / Workspace Anatomy</div>
+                <div>
+                    <h2 class="section-heading">Every conclusion linked back to its <em>exact source passage.</em></h2>
+                    <p class="editorial-prose">
+                        Query Nest separates answers into directly supported facts, careful interpretations, and gaps that cannot be established from the uploaded collection. Click any citation marker to inspect the verbatim source chunk and retrieval scores.
+                    </p>
+                    <div class="preview-frame" aria-label="Query Nest workspace structure preview">
+                        <div class="preview-bar">
+                            <span>QUERY NEST / WORKSPACE</span>
+                            <span>SQLite + ChromaDB + Gemini</span>
+                        </div>
+                        <div class="preview-grid">
+                            <div class="preview-rail">
+                                <span>Overview</span>
+                                <span class="active-row">Research Chat</span>
+                                <span>Document Library</span>
+                                <span>Claim Verification</span>
+                                <span>Contradiction Lab</span>
+                                <span>Knowledge Graph</span>
+                            </div>
+                            <div class="preview-main">
+                                <div class="hero-meta-kicker" style="margin:0;">Deep Research &middot; Multi-Document Synthesis</div>
+                                <p style="font-size:0.9rem;color:var(--text-primary);">
+                                    Hybrid RRF improves Recall@5 by 14.2% over dense-only search <span class="preview-cite">[C1]</span>, whereas pairing 1000-token chunks with Cross-Encoder reranking adds 45&ndash;110 ms CPU latency <span class="preview-cite">[C2]</span>.
+                                </p>
+                                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.75rem;color:var(--text-secondary);">
+                                    <span style="border:1px solid var(--border);padding:0.2rem 0.5rem;">Supported by Documents</span>
+                                    <span style="border:1px solid var(--border);padding:0.2rem 0.5rem;">Reasonable Interpretations</span>
+                                    <span style="border:1px solid var(--border);padding:0.2rem 0.5rem;">Not Established / Gaps</span>
+                                </div>
+                            </div>
+                            <div class="preview-inspector">
+                                <span class="hero-meta-kicker" style="margin:0;">Evidence Inspector</span>
+                                <strong style="color:var(--text-primary);">03_long_context_vs_rag_2025.txt</strong>
+                                <span>Page 3 &middot; Findings &amp; Latency</span>
+                                <code>Vector 0.445 &middot; BM25 2.71 &middot; RRF 0.0315</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="editorial-section" id="capabilities">
+            <div class="section-grid-2">
+                <div class="section-index">03 / Core Capabilities</div>
+                <div>
+                    <h2 class="section-heading">Six analytical workspaces built around <em>one shared retriever.</em></h2>
+                    <div class="ledger-grid">
+                        <a href="/workspace#chat" class="ledger-item">
+                            <span class="ledger-num">01 / CHAT</span>
+                            <h3>Research Chat</h3>
+                            <p>Multi-turn investigation across PDF, DOCX, XLSX, and TXT files in Direct, Deep Research, and Critical Review modes.</p>
+                        </a>
+                        <a href="/workspace#verify" class="ledger-item">
+                            <span class="ledger-num">02 / VERIFY</span>
+                            <h3>Claim Verification</h3>
+                            <p>Closed-corpus testing using dual-angle retrieval to output Supported, Partially Supported, Contradicted, or Insufficient Evidence.</p>
+                        </a>
+                        <a href="/workspace#contradictions" class="ledger-item">
+                            <span class="ledger-num">03 / CONFLICT</span>
+                            <h3>Contradiction Lab</h3>
+                            <p>Surfaces cross-document disagreements while distinguishing genuine conflicts from methodological or dataset differences.</p>
+                        </a>
+                        <a href="/workspace#graph" class="ledger-item">
+                            <span class="ledger-num">04 / GRAPH</span>
+                            <h3>Knowledge Graph</h3>
+                            <p>Interactive NetworkX &amp; Cytoscape explorer mapping algorithms, datasets, methods, and direct vs. inferred links.</p>
+                        </a>
+                        <a href="/workspace#intelligence" class="ledger-item">
+                            <span class="ledger-num">05 / INTELLIGENCE</span>
+                            <h3>Gaps &amp; Methodology</h3>
+                            <p>Structured comparison tables, repeated limitations, and collection-scoped research gaps without fabricated novelty claims.</p>
+                        </a>
+                        <a href="/workspace#timeline" class="ledger-item">
+                            <span class="ledger-num">06 / CHRONOLOGY</span>
+                            <h3>Research Timeline</h3>
+                            <p>Chronological evolution anchored strictly to verified publication dates; undated files remain transparently marked Undated.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="editorial-section" id="pipeline">
+            <div class="section-grid-2">
+                <div class="section-index">04 / How It Works</div>
+                <div>
+                    <h2 class="section-heading">Deterministic provenance from ingestion to <em>citation validation.</em></h2>
+                    <div class="pipeline-rows">
+                        <div class="pipeline-row">
+                            <span class="pipeline-step-id">STEP 01</span>
+                            <span class="pipeline-step-title">Multi-Format Ingestion</span>
+                            <span class="pipeline-step-desc">SHA-256 deduplication, page-level PDF parsing, scanned-PDF rejection, DOCX sections/tables, and all-sheet Excel extraction.</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-step-id">STEP 02</span>
+                            <span class="pipeline-step-title">Hybrid Retrieval</span>
+                            <span class="pipeline-step-desc">ChromaDB dense cosine retrieval merged with SQLite-backed BM25Okapi lexical scoring via Reciprocal Rank Fusion (k=60).</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-step-id">STEP 03</span>
+                            <span class="pipeline-step-title">Reranking &amp; Deduplication</span>
+                            <span class="pipeline-step-desc">Jaccard near-duplicate suppression followed by local Cross-Encoder (<code>ms-marco-MiniLM-L-6-v2</code>) relevance scoring.</span>
+                        </div>
+                        <div class="pipeline-row">
+                            <span class="pipeline-step-id">STEP 04</span>
+                            <span class="pipeline-step-title">Citation Validation</span>
+                            <span class="pipeline-step-desc">Structured Gemini synthesis checked against retrieved SQLite chunk IDs so ungrounded citation tags are stripped before rendering.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="final-cta">
+            <div class="section-index">05 / Ready To Investigate</div>
+            <h2>Turn your document collection into <em>verifiable</em> research intelligence.</h2>
+            <div class="hero-actions">
+                <a href="/workspace" class="btn-editorial-primary">Launch Workspace &rarr;</a>
+                <a href="/workspace#library" class="btn-editorial-ghost">Manage Document Library</a>
+            </div>
+        </section>
+
+        <footer class="landing-footer">
+            <span>Query Nest &mdash; Evidence Intelligence &amp; Research Platform</span>
+            <span>Flask &middot; SQLite &middot; ChromaDB &middot; BM25 &middot; Google GenAI</span>
+        </footer>
+    </div>
+
+    <script>
+      (async () => {
+        const savedTheme = localStorage.getItem("qn_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        const target = document.getElementById("landingLiveStats");
+        try {
+          const [hRes, eRes] = await Promise.all([fetch("/api/health"), fetch("/api/evaluation")]);
+          const h = hRes.ok ? await hRes.json() : {};
+          const e = eRes.ok ? await eRes.json() : {};
+          const parts = [
+            `<span>Indexed Docs: <strong>${h.indexed_documents ?? 0}</strong></span>`,
+            `<span>Chunks: <strong>${h.total_chunks ?? 0}</strong></span>`,
+            `<span>Engine: <strong>${h.llm_configured ? h.llm_model : "Offline Retrieval"}</strong></span>`
+          ];
+          if (e.available && e.results && e.results.summary) {
+            const s = e.results.summary;
+            parts.push(`<span>Recall@5: <strong>${s.recall_at_5}</strong></span>`);
+            parts.push(`<span>Citation Validity: <strong>${s.citation_validity_rate}</strong></span>`);
+          }
+          target.innerHTML = parts.join("");
+        } catch {
+          target.innerHTML = "<span>Local workspace ready</span>";
+        }
+      })();
+    </script>
+</body>
+</html>

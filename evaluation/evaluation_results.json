@@ -1,0 +1,406 @@
+{
+  "run_timestamp": "2026-12-08T18:32:10.733285+00:00",
+  "summary": {
+    "total_questions": 20,
+    "recall_at_5": 1.0,
+    "mrr_at_5": 0.908,
+    "avg_retrieval_latency_ms": 1041.0,
+    "warm_retrieval_latency_ms": 1026.69,
+    "citation_validity_rate": 1.0,
+    "claim_accuracy": 0.833,
+    "avg_e2e_latency_ms": 8493.5,
+    "llm_evaluated": true
+  },
+  "qa_details": [
+    {
+      "id": "q01",
+      "question": "By how much does Hybrid RRF improve Recall@5 over dense-only retrieval and BM25-only retrieval?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 1312.98,
+      "top_files": [
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "02_chunking_granularity_2024.txt",
+        "04_rag_benchmark_summary.xlsx",
+        "01_hybrid_retrieval_study_2023.txt"
+      ],
+      "e2e_latency_ms": 4695.45,
+      "citation_count": 3,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q02",
+      "question": "Which bi-encoder model was evaluated in the 2023 Northbridge study and how many vector dimensions did it use?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 1079.79,
+      "top_files": [
+        "01_hybrid_retrieval_study_2023.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "03_long_context_vs_rag_2025.txt"
+      ],
+      "e2e_latency_ms": 10993.43,
+      "citation_count": 3,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q03",
+      "question": "What Recall@5 did dense-only retrieval achieve on general queries versus biomedical acronym queries?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 1335.73,
+      "top_files": [
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "02_chunking_granularity_2024.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "02_chunking_granularity_2024.txt"
+      ],
+      "e2e_latency_ms": 9014.17,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q04",
+      "question": "What Recall@5 did BM25 achieve on exact-identifier queries in the 2023 study?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 1054.24,
+      "top_files": [
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "02_chunking_granularity_2024.txt",
+        "04_rag_benchmark_summary.xlsx",
+        "01_hybrid_retrieval_study_2023.txt"
+      ],
+      "e2e_latency_ms": 10004.48,
+      "citation_count": 3,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q05",
+      "question": "What smoothing constant k was used for Reciprocal Rank Fusion and what latency overhead did it add?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 801.23,
+      "top_files": [
+        "01_hybrid_retrieval_study_2023.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "04_rag_benchmark_summary.xlsx"
+      ],
+      "e2e_latency_ms": 11090.97,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q06",
+      "question": "What limitations did Elena Vance and Marcus Chen report regarding document length and vocabulary?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 505.56,
+      "top_files": [
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt",
+        "03_long_context_vs_rag_2025.txt"
+      ],
+      "e2e_latency_ms": 2390.17,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q07",
+      "question": "What happens to factoid precision when chunk size is increased to 1500 tokens?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 1633.23,
+      "top_files": [
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "03_long_context_vs_rag_2025.txt"
+      ],
+      "e2e_latency_ms": 3328.5,
+      "citation_count": 4,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q08",
+      "question": "Which three chunk size configurations and overlaps did Priya Nair and David Okafor test?",
+      "recall_at_5_hit": true,
+      "hit_rank": 2,
+      "retrieval_latency_ms": 1763.04,
+      "top_files": [
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "04_rag_benchmark_summary.xlsx",
+        "03_long_context_vs_rag_2025.txt"
+      ],
+      "e2e_latency_ms": 12224.22,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q09",
+      "question": "What Recall@5 scores did Small (256), Medium (750), and Large (1500) chunks achieve on factoid verification?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 2610.61,
+      "top_files": [
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "03_long_context_vs_rag_2025.txt"
+      ],
+      "e2e_latency_ms": 5235.25,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q10",
+      "question": "What drawback did small 256-token chunks exhibit on proofs and tabular data?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 907.09,
+      "top_files": [
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt"
+      ],
+      "e2e_latency_ms": 2846.08,
+      "citation_count": 1,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q11",
+      "question": "Which benchmarks and how many queries were annotated in the 2024 Meridian Institute chunking study?",
+      "recall_at_5_hit": true,
+      "hit_rank": 3,
+      "retrieval_latency_ms": 869.07,
+      "top_files": [
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "04_rag_benchmark_summary.xlsx"
+      ],
+      "e2e_latency_ms": 2742.41,
+      "citation_count": 3,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q12",
+      "question": "How much CPU latency does cross-encoder reranking add per query, and which reranker model was tested?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 734.35,
+      "top_files": [
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt",
+        "01_hybrid_retrieval_study_2023.txt"
+      ],
+      "e2e_latency_ms": 9103.14,
+      "citation_count": 3,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q13",
+      "question": "Why do 1000-token chunks outperform 256-token chunks in the 2025 Cascade Applied AI Group report?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 790.26,
+      "top_files": [
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt"
+      ],
+      "e2e_latency_ms": 10369.15,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q14",
+      "question": "At what token count did full-context stuffing suffer from lost-in-the-middle recall degradation and what was its latency multiplier?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 432.53,
+      "top_files": [
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "04_rag_benchmark_summary.xlsx"
+      ],
+      "e2e_latency_ms": 4039.13,
+      "citation_count": 1,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q15",
+      "question": "How much did Cross-Encoder reranking improve MRR@10 according to Hannah Sterling and Liam Brooks?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 723.92,
+      "top_files": [
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "01_hybrid_retrieval_study_2023.txt"
+      ],
+      "e2e_latency_ms": 4843.92,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q16",
+      "question": "What happens to cross-encoder reranking latency as candidate pool size grows from 12 to 50?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 788.19,
+      "top_files": [
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "01_hybrid_retrieval_study_2023.txt"
+      ],
+      "e2e_latency_ms": 5934.2,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q17",
+      "question": "What are the Recall@5, MRR@10, and average latency values for Hybrid RRF + CrossEncoder Reranker in the Excel benchmark?",
+      "recall_at_5_hit": true,
+      "hit_rank": 3,
+      "retrieval_latency_ms": 758.28,
+      "top_files": [
+        "01_hybrid_retrieval_study_2023.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "04_rag_benchmark_summary.xlsx",
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt"
+      ],
+      "e2e_latency_ms": 10798.36,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q18",
+      "question": "What are the Recall@5 and average latency for BM25 Lexical Only in the Retrieval_Benchmarks sheet?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 813.02,
+      "top_files": [
+        "04_rag_benchmark_summary.xlsx",
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "02_chunking_granularity_2024.txt"
+      ],
+      "e2e_latency_ms": 11933.72,
+      "citation_count": 2,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q19",
+      "question": "What mitigation is recommended for the First-Sheet-Only Excel Parsing failure mode?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 913.31,
+      "top_files": [
+        "04_rag_benchmark_summary.xlsx",
+        "03_long_context_vs_rag_2025.txt",
+        "02_chunking_granularity_2024.txt",
+        "03_long_context_vs_rag_2025.txt",
+        "03_long_context_vs_rag_2025.txt"
+      ],
+      "e2e_latency_ms": 10699.28,
+      "citation_count": 1,
+      "stripped_invalid_citations": []
+    },
+    {
+      "id": "q20",
+      "question": "How should Hallucinated Citations and Scanned Image PDFs be mitigated according to the Failure_Modes sheet?",
+      "recall_at_5_hit": true,
+      "hit_rank": 1,
+      "retrieval_latency_ms": 993.6,
+      "top_files": [
+        "04_rag_benchmark_summary.xlsx",
+        "03_long_context_vs_rag_2025.txt",
+        "01_hybrid_retrieval_study_2023.txt",
+        "02_chunking_granularity_2024.txt",
+        "02_chunking_granularity_2024.txt"
+      ],
+      "e2e_latency_ms": 27583.97,
+      "citation_count": 1,
+      "stripped_invalid_citations": []
+    }
+  ],
+  "claim_details": [
+    {
+      "id": "c1",
+      "claim": "Hybrid RRF combining dense embeddings and BM25 improves Recall@5 over dense-only retrieval in the 2023 Northbridge study.",
+      "expected": "SUPPORTED",
+      "predicted": "SUPPORTED",
+      "correct": true,
+      "latency_ms": 8914.5
+    },
+    {
+      "id": "c2",
+      "claim": "Cross-encoder reranking introduces zero latency overhead in RAG pipelines.",
+      "expected": "CONTRADICTED",
+      "predicted": "CONTRADICTED",
+      "correct": true,
+      "latency_ms": 14084.09
+    },
+    {
+      "id": "c3",
+      "claim": "Small 256-token chunks always outperform 1000-token chunks across every RAG synthesis setup.",
+      "expected": "CONTRADICTED",
+      "predicted": "CONTRADICTED",
+      "correct": true,
+      "latency_ms": 2815.87
+    },
+    {
+      "id": "c4",
+      "claim": "Dense embeddings alone outperform BM25 across all query types, including exact biomedical acronyms.",
+      "expected": "CONTRADICTED",
+      "predicted": "CONTRADICTED",
+      "correct": true,
+      "latency_ms": 11645.46
+    },
+    {
+      "id": "c5",
+      "claim": "Larger chunk sizes consistently improve factoid precision without trade-offs, though pairing 1000-token chunks with a cross-encoder reranker helps synthesis completeness.",
+      "expected": "PARTIALLY SUPPORTED",
+      "predicted": "CONTRADICTED",
+      "correct": false,
+      "latency_ms": 12227.31
+    },
+    {
+      "id": "c6",
+      "claim": "NVIDIA H100 GPUs reduce cross-encoder reranking latency to under 3 milliseconds per query in production clusters.",
+      "expected": "INSUFFICIENT EVIDENCE",
+      "predicted": "INSUFFICIENT EVIDENCE",
+      "correct": true,
+      "latency_ms": 16201.81
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+Title: Two-Stage Reranking vs Long-Context Prompt Stuffing for Multi-Document Research Synthesis
+Authors: Hannah Sterling, Liam Brooks
+Published: 2025-01-18
+Organization: Cascade Applied AI Group
+
+# Abstract
+As foundation models expand context windows, some practitioners advocate bypassing vector chunking by stuffing entire documents directly into prompts. In this 2025 study, we compare full-context stuffing against a two-stage RAG pipeline combining Hybrid RRF retrieval with a lightweight local Cross-Encoder reranker (cross-encoder/ms-marco-MiniLM-L-6-v2). Contrary to prior 2024 findings favoring small 256-token chunks, our experiments on long-form technical synthesis demonstrate that larger 1000-token chunks paired with Cross-Encoder reranking outperform 256-token chunks by +7.4% in synthesis completeness because the cross-encoder inspects full query-passage token attention and eliminates vector dilution.
+
+# Methodology and Benchmarks
+We evaluated three architectures on 250 multi-document synthesis and claim verification tasks: (1) Full-Context Stuffing using Gemini Flash, (2) Hybrid RRF without reranking (256-token chunks), and (3) Hybrid RRF + CrossEncoder ms-marco-MiniLM-L-6-v2 (1000-token chunks, top-12 candidates reranked to top-6). Datasets included BEIR-SciFact and an internal technical-report suite.
+
+# Findings and Latency Observations
+Full-context stuffing suffered from lost-in-the-middle recall degradation once total document text exceeded 35,000 tokens and incurred 4.2x higher end-to-end latency and token cost. Meanwhile, adding Cross-Encoder reranking improved MRR@10 from 0.741 to 0.836, though it introduced 45 to 110 ms of additional CPU latency per query depending on candidate length. Therefore, cross-encoder reranking does NOT operate at zero latency overhead; pipelines must trade modest compute time for higher ranking precision.
+
+# Limitations
+Cross-encoder reranking latency scales linearly with the number of candidate chunks evaluated (12 vs 50 candidates). Furthermore, closed-corpus claim verification still fails when PDFs are scanned images without an extractable text layer, or when spreadsheets only have their first sheet parsed.

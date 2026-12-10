@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Query Nest — Research Workspace</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090909'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='16' fill='%23a78bfa'%3EQN%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+</head>
+<body>
+    <div class="app-shell" id="appShell">
+        <!-- Left Navigation Rail -->
+        <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+            <div class="brand-row">
+                <a href="/" class="brand-link" title="Back to Editorial Home">
+                    <span class="brand-mark" aria-hidden="true">QN</span>
+                    <span>
+                        <span class="brand-title">Query Nest</span>
+                        <span class="brand-subtitle">Evidence Intelligence</span>
+                    </span>
+                </a>
+                <button class="icon-btn" id="collapseSidebarBtn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar">&laquo;</button>
+            </div>
+
+            <nav class="nav-groups">
+                <div class="nav-group">
+                    <div class="nav-group-label">Main</div>
+                    <button class="nav-item" data-tab="overview" data-group="Main" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+                        <span>Overview</span>
+                    </button>
+                    <button class="nav-item active" data-tab="chat" data-group="Main" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 3.5h11v7.5H6l-3.5 2.5V3.5z"/></svg>
+                        <span>Research Chat</span>
+                    </button>
+                    <button class="nav-item" data-tab="library" data-group="Main" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 2.5h4.5l2 2H13v9H3v-11z"/></svg>
+                        <span>Document Library</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-label">Analysis</div>
+                    <button class="nav-item" data-tab="verify" data-group="Analysis" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.8l5 2v4.2c0 3.2-2.1 5.4-5 6.3-2.9-.9-5-3.1-5-6.3V3.8l5-2z"/><path d="M5.7 8l1.6 1.6 3.2-3.2"/></svg>
+                        <span>Claim Verification</span>
+                    </button>
+                    <button class="nav-item" data-tab="contradictions" data-group="Analysis" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 5h10M10 2.5L13 5l-3 2.5M13 11H3M6 8.5L3 11l3 2.5"/></svg>
+                        <span>Contradiction Lab</span>
+                    </button>
+                    <button class="nav-item" data-tab="graph" data-group="Analysis" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="3.5" cy="4" r="1.7"/><circle cx="12.5" cy="4" r="1.7"/><circle cx="8" cy="12.5" r="1.7"/><path d="M5 4.8l2.2 6.2M11 4.8L8.8 11M5.2 4h5.6"/></svg>
+                        <span>Knowledge Graph</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-label">Intelligence</div>
+                    <button class="nav-item" data-tab="intelligence" data-intel-view="gaps" data-group="Intelligence" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+                        <span>Research Intelligence</span>
+                    </button>
+                    <button class="nav-item" data-tab="methodologies" data-intel-view="methodologies" data-group="Intelligence" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 3.5h11v9h-11zM2.5 6.8h11M6.5 6.8v5.7"/></svg>
+                        <span>Methodology Comparison</span>
+                    </button>
+                    <button class="nav-item" data-tab="timeline" data-intel-view="timeline" data-group="Intelligence" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2.5v11M4 4.5h8M4 8h6M4 11.5h9"/></svg>
+                        <span>Research Timeline</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-label">System</div>
+                    <button class="nav-item" data-tab="settings" data-group="System" type="button">
+                        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.2"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/></svg>
+                        <span>Settings</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Corpus Scope Filter -->
+            <div class="corpus-box">
+                <div class="corpus-box-header">
+                    <span class="section-kicker">Corpus Scope</span>
+                    <button class="text-btn" id="selectAllDocsBtn" type="button">All</button>
+                </div>
+                <div class="corpus-stats" id="corpusStats">
+                    <span>0 docs</span>
+                    <span>&middot;</span>
+                    <span>0 chunks</span>
+                </div>
+                <div class="scope-list" id="scopeDocList">
+                    <div class="muted-small">No indexed documents yet.</div>
+                </div>
+                <button class="btn btn-outline btn-sm full-width" id="sidebarSampleBtn" type="button">
+                    Load Sample Corpus
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="profile-chip">
+                    <div class="profile-name" id="sidebarProfileName">Lead Researcher</div>
+                    <div class="status-pill" id="apiStatusPill">
+                        <span class="status-dot"></span>
+                        <span id="apiStatusText">Checking engine...</span>
+                    </div>
+                </div>
+                <a href="/" class="btn btn-ghost btn-sm" title="Editorial Landing Page">Home</a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="btn btn-outline btn-sm mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation">Menu</button>
+                    <div>
+                        <div class="breadcrumb" id="workspaceBreadcrumb">Query Nest / Main / Research Chat</div>
+                        <h1 class="workspace-title" id="workspaceTitle">Research Chat</h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <span class="context-pill" id="topbarContextBadge">0 indexed &middot; 0 chunks</span>
+                    <button class="btn btn-outline btn-sm" id="topbarSettingsBtn" type="button">Settings</button>
+                    <button class="btn btn-outline btn-sm" id="toggleInspectorBtn" type="button">Evidence Panel</button>
+                </div>
+            </header>
+
+            <!-- TAB: Overview / Dashboard -->
+            <section class="tab-panel" id="tab-overview">
+                <div class="page-intro">
+                    <h2>Corpus <em>Overview</em></h2>
+                    <p class="muted">Real-time operational state of your local SQLite metadata store, ChromaDB vector index, recent investigations, and measured benchmark metrics.</p>
+                </div>
+
+                <div class="kpi-ledger" id="overviewLedger">
+                    <div class="kpi-cell">
+                        <span class="section-kicker">Indexed Documents</span>
+                        <div class="kpi-val" id="ovDocsCount">0</div>
+                        <span class="muted-small" id="ovDocsSub">Loading...</span>
+                    </div>
+                    <div class="kpi-cell">
+                        <span class="section-kicker">Evidence Chunks</span>
+                        <div class="kpi-val" id="ovChunksCount">0</div>
+                        <span class="muted-small" id="ovVectorsSub">0 vectors stored</span>
+                    </div>
+                    <div class="kpi-cell">
+                        <span class="section-kicker">Measured Recall@5</span>
+                        <div class="kpi-val" id="ovRecall">&mdash;</div>
+                        <span class="muted-small" id="ovEvalMeta">From evaluation_results.json</span>
+                    </div>
+                    <div class="kpi-cell">
+                        <span class="section-kicker">Citation Validity</span>
+                        <div class="kpi-val" id="ovCitValidity">&mdash;</div>
+                        <span class="muted-small" id="ovLatencyMeta">Avg retrieval latency</span>
+                    </div>
+                </div>
+
+                <div class="split-grid">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recent Conversations</h3>
+                                <p class="muted-small">Click any session to reopen it in Research Chat.</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="ovOpenChatBtn" type="button">Open Chat</button>
+                        </div>
+                        <div id="ovConversationsList" class="stack-sm muted-small">No conversations recorded yet.</div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recent Claim Verifications</h3>
+                                <p class="muted-small">Closed-corpus verdicts saved in SQLite.</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="ovOpenVerifyBtn" type="button">Verify Claim</button>
+                        </div>
+                        <div id="ovVerificationsList" class="stack-sm muted-small">No claims verified yet.</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Indexed Corpus Snapshot</h3>
+                            <p class="muted-small">Documents currently searchable across all Query Nest modules.</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="ovOpenLibraryBtn" type="button">Manage Library</button>
+                    </div>
+                    <div id="ovDocumentsList" class="stack-sm muted-small">No documents uploaded yet.</div>
+                </div>
+            </section>
+
+            <!-- TAB: Research Chat -->
+            <section class="tab-panel active" id="tab-chat">
+                <div class="toolbar">
+                    <div class="segmented" role="group" aria-label="Response mode">
+                        <button class="seg-btn active" data-mode="direct" type="button">Direct Answer</button>
+                        <button class="seg-btn" data-mode="deep_research" type="button">Deep Research</button>
+                        <button class="seg-btn" data-mode="critical_review" type="button">Critical Review</button>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button class="btn btn-outline btn-sm" id="summarizeBtn" type="button">Summarize Scope</button>
+                        <button class="btn btn-outline btn-sm" id="newSessionBtn" type="button">New Session</button>
+                        <button class="btn btn-ghost btn-sm" id="clearChatBtn" type="button">Clear Chat</button>
+                    </div>
+                </div>
+
+                <div class="chat-feed" id="chatFeed">
+                    <div class="empty-state" id="chatEmptyState">
+                        <h2>Investigate your <em>document collection</em></h2>
+                        <p>Ask cross-document questions, compare methodologies, inspect limitations, or follow up across turns. Every answer separates grounded evidence from interpretation.</p>
+                        <div class="prompt-grid">
+                            <button class="prompt-chip" type="button" data-prompt="Compare the main methodologies and experimental datasets across the uploaded documents.">
+                                Compare methodologies &amp; datasets across documents
+                            </button>
+                            <button class="prompt-chip" type="button" data-prompt="What key performance improvements and trade-offs are reported, and what limitations are acknowledged?">
+                                Summarize findings, trade-offs &amp; limitations
+                            </button>
+                            <button class="prompt-chip" type="button" data-prompt="Where do the uploaded documents disagree or reach different conclusions?">
+                                Identify diverging conclusions across sources
+                            </button>
+                            <button class="prompt-chip" type="button" data-prompt="Critically evaluate the evidence strength and assumptions made in these studies.">
+                                Critically review assumptions &amp; evidence quality
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="composer" id="chatForm">
+                    <textarea id="chatInput" rows="2" placeholder="Ask a research question or follow up on the previous answer (Ctrl+Enter to send)..."></textarea>
+                    <div class="composer-footer">
+                        <span class="muted-small" id="chatScopeLabel">Searching all indexed documents</span>
+                        <button class="btn btn-primary" id="chatSendBtn" type="submit">Ask Evidence Engine</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB: Document Library -->
+            <section class="tab-panel" id="tab-library">
+                <div class="library-grid">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Upload Research Documents</h2>
+                                <p class="muted">Supports PDF, DOCX, XLSX, XLS (all sheets), and TXT. Duplicates are detected automatically via SHA-256.</p>
+                            </div>
+                        </div>
+                        <form id="uploadForm">
+                            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Select files to upload">
+                                <input type="file" id="fileInput" multiple accept=".pdf,.docx,.xlsx,.xls,.txt" hidden>
+                                <div class="dropzone-title">Drop research files here or click to browse</div>
+                                <div class="muted-small">Page-level &amp; sheet-level provenance preserved automatically</div>
+                            </div>
+                            <div id="pendingFileList" class="pending-files"></div>
+                            <div class="inline-row-between mt-sm">
+                                <button type="button" class="btn btn-outline" id="librarySampleBtn">Load Sample Corpus</button>
+                                <button type="submit" class="btn btn-primary" id="uploadSubmitBtn" disabled>Upload &amp; Index</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Retrieval &amp; Evaluation Metrics</h2>
+                                <p class="muted">Measured from actual benchmark runs in <code>evaluation/evaluation_results.json</code>.</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="reloadEvalBtn" type="button">Refresh</button>
+                        </div>
+                        <div id="evaluationMetricsArea" class="muted-small">Loading evaluation status...</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Indexed Document Collection</h2>
+                            <p class="muted">Stored persistently in SQLite + ChromaDB.</p>
+                        </div>
+                        <div class="inline-row">
+                            <input type="search" id="docSearchInput" class="text-input compact-input" placeholder="Filter by filename or title..." aria-label="Filter documents">
+                            <select id="docTypeFilter" class="select-input" aria-label="Filter by file type">
+                                <option value="ALL">All types</option>
+                                <option value=".pdf">PDF</option>
+                                <option value=".docx">DOCX</option>
+                                <option value=".xlsx">XLSX</option>
+                                <option value=".xls">XLS</option>
+                                <option value=".txt">TXT</option>
+                            </select>
+                            <button class="btn btn-danger-outline btn-sm" id="clearLibraryBtn" type="button">Clear Library</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Pages / Sheets</th>
+                                    <th>Chunks</th>
+                                    <th>Pub. Date</th>
+                                    <th>Uploaded</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="documentTableBody">
+                                <tr><td colspan="8" class="muted-small">No documents uploaded yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Claim Verification -->
+            <section class="tab-panel" id="tab-verify">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Closed-Corpus Claim Verification</h2>
+                            <p class="muted">Test whether a research statement is supported, partially supported, contradicted, or lacks evidence inside your uploaded collection.</p>
+                        </div>
+                        <span class="badge badge-neutral">Closed-Corpus Only</span>
+                    </div>
+                    <form id="verifyForm" class="stack-sm">
+                        <textarea id="claimInput" rows="3" placeholder="Enter a claim to verify against uploaded documents..."></textarea>
+                        <div class="inline-row-between">
+                            <div class="chip-row">
+                                <button type="button" class="prompt-chip small" data-claim="Hybrid retrieval combining dense vectors and BM25 improves recall over single-retriever baselines.">
+                                    Sample: Hybrid vs single retrieval
+                                </button>
+                                <button type="button" class="prompt-chip small" data-claim="Larger chunk sizes always improve retrieval precision and eliminate context loss.">
+                                    Sample: Chunk size &amp; precision
+                                </button>
+                                <button type="button" class="prompt-chip small" data-claim="Cross-encoder reranking introduces zero latency overhead in RAG pipelines.">
+                                    Sample: Reranking latency
+                                </button>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="verifySubmitBtn">Verify Claim</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="verifyResultArea"></div>
+
+                <div class="panel-card" id="verifyHistoryCard">
+                    <div class="panel-header">
+                        <h3>Recent Verifications</h3>
+                    </div>
+                    <div id="verifyHistoryList" class="stack-sm muted-small">No claims verified yet.</div>
+                </div>
+            </section>
+
+            <!-- TAB: Contradiction Lab -->
+            <section class="tab-panel" id="tab-contradictions">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Cross-Document Contradiction Lab</h2>
+                            <p class="muted">Surface diverging claims, conflicting metrics, or methodological tensions while separating genuine conflicts from contextual differences.</p>
+                        </div>
+                        <div class="inline-row">
+                            <button class="btn btn-outline btn-sm" id="refreshContradictionsBtn" type="button">Force Refresh</button>
+                            <button class="btn btn-primary" id="runContradictionsBtn" type="button">Analyze Contradictions</button>
+                        </div>
+                    </div>
+                    <div class="inline-row">
+                        <input type="text" id="contradictionTopicInput" class="text-input" placeholder="Optional topic focus (e.g., chunk size, reranking latency, accuracy)...">
+                    </div>
+                </div>
+
+                <div id="contradictionsResultArea" class="stack-md">
+                    <div class="empty-state compact">
+                        <h3>Ready to scan across documents</h3>
+                        <p>Click <strong>Analyze Contradictions</strong> to compare claims and outcomes across your indexed documents.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Knowledge Graph -->
+            <section class="tab-panel" id="tab-graph">
+                <div class="panel-card stack-sm">
+                    <div class="panel-header" style="margin-bottom:0.35rem;">
+                        <div>
+                            <h2>Knowledge Graph Explorer</h2>
+                            <p class="muted">Explore normalized entities, verified relationships, NetworkX research clusters, and cross-document connections.</p>
+                        </div>
+                        <div class="inline-row">
+                            <select id="graphLayoutSelect" class="select-input" aria-label="Graph layout">
+                                <option value="cose">Force-Directed (COSE)</option>
+                                <option value="concentric">Clustered Concentric</option>
+                                <option value="breadthfirst">Hierarchy</option>
+                                <option value="circle">Circle</option>
+                            </select>
+                            <button class="btn btn-outline btn-sm" id="zoomInGraphBtn" type="button" title="Zoom in">+</button>
+                            <button class="btn btn-outline btn-sm" id="zoomOutGraphBtn" type="button" title="Zoom out">&minus;</button>
+                            <button class="btn btn-outline btn-sm" id="fitGraphBtn" type="button">Fit View</button>
+                            <button class="btn btn-outline btn-sm" id="resetGraphViewBtn" type="button">Reset</button>
+                            <button class="btn btn-outline btn-sm" id="refreshGraphBtn" type="button">Rebuild Graph</button>
+                            <button class="btn btn-primary" id="buildGraphBtn" type="button">Load Graph</button>
+                        </div>
+                    </div>
+
+                    <div class="inline-row-between">
+                        <div class="inline-row" style="flex:1;min-width:220px;">
+                            <input type="search" id="graphSearchInput" class="text-input compact-input" style="flex:1;max-width:340px;" placeholder="Search entities, algorithms, datasets..." aria-label="Search graph entities">
+                            <select id="graphRelFilter" class="select-input" aria-label="Filter relationship type">
+                                <option value="ALL">All Relations</option>
+                                <option value="DIRECT">Direct Only</option>
+                                <option value="INFERRED">Inferred Only</option>
+                            </select>
+                        </div>
+                        <div class="muted-small" id="graphStatsLine">Not loaded yet</div>
+                    </div>
+
+                    <div class="graph-filters" id="graphTypeFilters"></div>
+                    <div class="graph-filters" id="graphClusterBar"></div>
+                </div>
+
+                <div class="graph-workspace">
+                    <div class="graph-canvas-wrap">
+                        <div id="cyGraph" class="cy-canvas"></div>
+                        <div class="graph-overlay-empty" id="graphEmptyOverlay">
+                            <p>Click <strong>Load Graph</strong> to extract entities, relationships, and clusters from your indexed documents.</p>
+                        </div>
+                    </div>
+                    <div class="graph-detail-card" id="graphDetailPanel">
+                        <h3>Entity &amp; Relationship Inspector</h3>
+                        <p class="muted-small">Select any node, edge, or research cluster to inspect connected entities, confidence, cross-document usage, and verbatim source excerpts.</p>
+                    </div>
+                </div>
+
+                <div class="split-grid" id="graphInsightsGrid" style="display:none;">
+                    <div class="panel-card stack-sm" id="graphClusterSummaryCard">
+                        <div class="panel-header" style="margin-bottom:0.25rem;">
+                            <h3>Research Clusters</h3>
+                            <span class="muted-small" id="graphClusterCountLabel">0 clusters</span>
+                        </div>
+                        <div id="graphClusterDetail" class="stack-sm muted-small">Select a cluster pill above to inspect its entities, documents, and key relationships.</div>
+                    </div>
+                    <div class="panel-card stack-sm" id="graphCrossDocCard">
+                        <div class="panel-header" style="margin-bottom:0.25rem;">
+                            <h3>Cross-Document Connections</h3>
+                            <span class="muted-small" id="graphCrossDocCountLabel">0 shared entities</span>
+                        </div>
+                        <div id="graphCrossDocList" class="stack-sm muted-small">No shared cross-document entities discovered yet.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Research Intelligence (Gaps, Methodology Comparison, Timeline) -->
+            <section class="tab-panel" id="tab-intelligence">
+                <div class="toolbar">
+                    <div class="segmented" role="group" aria-label="Intelligence views">
+                        <button class="intel-tab-btn active" data-intel="gaps" type="button">Research Gap Explorer</button>
+                        <button class="intel-tab-btn" data-intel="methodologies" type="button">Methodology Comparison</button>
+                        <button class="intel-tab-btn" data-intel="timeline" type="button">Research Timeline</button>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button class="btn btn-outline btn-sm" id="refreshIntelBtn" type="button">Force Refresh</button>
+                        <button class="btn btn-primary btn-sm" id="runIntelBtn" type="button">Run Analysis</button>
+                    </div>
+                </div>
+
+                <div id="intelResultArea" class="stack-md">
+                    <div class="empty-state compact">
+                        <h3>Research Intelligence Workspace</h3>
+                        <p>Choose a capability above and click <strong>Run Analysis</strong> to examine collection gaps, structured methodology matrices, or chronological evolution.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Settings -->
+            <section class="tab-panel" id="tab-settings">
+                <div class="page-intro">
+                    <h2>Workspace <em>Settings</em></h2>
+                    <p class="muted">Configure LLM preferences, reranking behavior, reader theme, and researcher profile. API credentials remain strictly masked on the server.</p>
+                </div>
+
+                <div class="split-grid">
+                    <form class="panel-card stack-md" id="settingsForm">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Model &amp; Retrieval Preferences</h3>
+                                <p class="muted-small">Persisted locally in SQLite <code>workspace_settings</code>.</p>
+                            </div>
+                        </div>
+
+                        <label class="field-group">
+                            <span class="section-kicker">Active Gemini Model</span>
+                            <select id="settingModel" class="text-input">
+                                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                                <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                                <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
+                            </select>
+                        </label>
+
+                        <label class="field-group">
+                            <span class="section-kicker">Default Research Chat Mode</span>
+                            <select id="settingDefaultMode" class="text-input">
+                                <option value="direct">Direct Answer</option>
+                                <option value="deep_research">Deep Research</option>
+                                <option value="critical_review">Critical Review</option>
+                            </select>
+                        </label>
+
+                        <label class="toggle-row">
+                            <input type="checkbox" id="settingUseReranker">
+                            <span>
+                                <strong>Enable Cross-Encoder Reranker</strong>
+                                <span class="muted-small" style="display:block;">Local <code>cross-encoder/ms-marco-MiniLM-L-6-v2</code> second-stage scoring</span>
+                            </span>
+                        </label>
+
+                        <label class="field-group">
+                            <span class="section-kicker">Researcher Name</span>
+                            <input type="text" id="settingResearcherName" class="text-input" placeholder="Lead Researcher">
+                        </label>
+
+                        <label class="field-group">
+                            <span class="section-kicker">Organization / Lab</span>
+                            <input type="text" id="settingResearcherOrg" class="text-input" placeholder="Query Nest Research Lab">
+                        </label>
+
+                        <div class="inline-row-between">
+                            <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Preferences</button>
+                        </div>
+                    </form>
+
+                    <div class="stack-md">
+                        <div class="panel-card stack-sm">
+                            <h3>API &amp; Provider Configuration</h3>
+                            <p class="muted-small">Credentials are loaded from <code>.env.local</code> and never exposed in plaintext.</p>
+                            <div class="kv-list" id="settingsProviderInfo">
+                                <div class="kv-row"><span>Gemini API Key</span><code id="settingApiKeyMasked">Checking...</code></div>
+                                <div class="kv-row"><span>Embedding Provider</span><code id="settingEmbedProvider">&mdash;</code></div>
+                                <div class="kv-row"><span>Embedding Model</span><code id="settingEmbedModel">&mdash;</code></div>
+                                <div class="kv-row"><span>Max Upload Limit</span><code id="settingMaxUpload">&mdash;</code></div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card stack-sm">
+                            <h3>Appearance</h3>
+                            <p class="muted-small">Dark Editorial is the signature default; switch to Light Paper anytime for daylight reading.</p>
+                            <div class="inline-row">
+                                <button type="button" class="btn btn-outline" id="themeToggleBtn">Toggle Dark / Light Theme</button>
+                                <span class="muted-small" id="currentThemeLabel">Current: Dark Editorial</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Right Evidence Inspector Drawer -->
+        <aside class="inspector" id="evidenceInspector" aria-label="Evidence Inspector">
+            <div class="inspector-header">
+                <div>
+                    <div class="section-kicker">Source Traceability</div>
+                    <h3>Evidence Inspector</h3>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="closeInspectorBtn" type="button">Close</button>
+            </div>
+            <div class="inspector-body" id="inspectorBody">
+                <div class="empty-state compact">
+                    <p>Click any citation badge (e.g. <code>[C1]</code>) or evidence card across the workspace to inspect the exact extracted chunk, provenance, and retrieval scores.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="busy-bar" id="busyBar" hidden>
+        <div class="spinner"></div>
+        <span id="busyMessage">Processing...</span>
+    </div>
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
